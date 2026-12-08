@@ -1,6 +1,6 @@
 # Net Scanner для Home Assistant
 
-![версия](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-0.5.5-f0a030)
+![версия](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-0.5.6-f0a030)
 ![amd64](https://img.shields.io/badge/amd64-%D0%B4%D0%B0-3fb950)
 ![aarch64](https://img.shields.io/badge/aarch64-%D0%B4%D0%B0-3fb950)
 

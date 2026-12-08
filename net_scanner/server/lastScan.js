@@ -38,8 +38,8 @@ function write(customerId, data) {
 }
 
 /** Итог поиска: что нашли и какие камеры из этого получились. Заменяет прежний. */
-function save(customerId, { range, complete, devices, cameras }) {
-  write(customerId, { saved_at: new Date().toISOString(), range, complete, devices, cameras });
+function save(customerId, { range, complete, devices, cameras, duration_ms }) {
+  write(customerId, { saved_at: new Date().toISOString(), range, complete, devices, cameras, duration_ms });
 }
 
 /** Только камеры (добавили руками, опознали, нашли каналы) — результат поиска не трогаем. */

@@ -1232,6 +1232,7 @@ async function showLastScan() {
   status.classList.remove('hidden');
   status.textContent =
     `Последний поиск ${when}${r.subnet ? ` · ${r.subnet}.${r.from}–${r.to}` : ''} · найдено ${foundDevices.length}` +
+    (last.duration_ms != null ? ` · за ${durationText(last.duration_ms)}` : '') +
     (last.complete ? '' : ' · неполный (остановлен)');
 }
 
@@ -1277,6 +1278,12 @@ async function labelFromRouter() {
 
 // ---------- Поиск ----------
 
+/** «41 с», «1 мин 05 с» — сколько шёл поиск. */
+function durationText(ms) {
+  const s = Math.round(ms / 1000);
+  return s < 60 ? `${s} с` : `${Math.floor(s / 60)} мин ${String(s % 60).padStart(2, '0')} с`;
+}
+
 el('scan-stop').addEventListener('click', () => {
   if (scanAbort) scanAbort.abort();
 });
@@ -1316,6 +1323,15 @@ el('scan-run').addEventListener('click', async () => {
   let checked = 0;
   let total = 0;
   let found = 0;
+  // Секундомер: пока ответы не пришли, без него кажется, что программа зависла
+  const startedAt = Date.now();
+  const spent = () => durationText(Date.now() - startedAt);
+  const progress = () => {
+    status.textContent = total
+      ? `Проверено ${checked} из ${total}${found ? ` · найдено ${found}` : ''} · ${spent()}`
+      : `Поиск… ${spent()}`;
+  };
+  const clock = setInterval(progress, 1000);
 
   try {
     const res = await fetch('api/scan', {
@@ -1331,7 +1347,7 @@ el('scan-run').addEventListener('click', async () => {
     await readNdjson(res, (msg) => {
       if (msg.type === 'start') {
         total = msg.total;
-        status.textContent = `Проверено 0 из ${total}`;
+        progress();
         // Сервер начал новый список камер — старый на вкладке уже неверен
         probeErrors.clear();
         loadCameras();
@@ -1340,29 +1356,33 @@ el('scan-run').addEventListener('click', async () => {
       } else if (msg.type === 'result') {
         checked++;
         if (msg.found) foundDevices.push(msg);
-        status.textContent = `Проверено ${checked} из ${total}${found ? ` · найдено ${found}` : ''}`;
         if (msg.found) {
           found++;
           addScanResult(msg);
           if (msg.camera_id) loadCameras();
         }
+        progress();
       } else if (msg.type === 'error') {
         throw new Error(msg.message);
       }
     });
+    // Время — только самого поиска, без запроса имён у роутера после него
+    clearInterval(clock);
+    const took = spent();
     proposeLinkSync(subnet, from, to);
     const routerNote = await labelFromRouter();
     status.textContent = (found
       ? `Проверено ${checked} из ${total} · найдено ${found}`
-      : `Проверено ${checked} из ${total} — ничего не нашлось`) + (routerNote ? ` · ⚠ ${routerNote}` : '');
+      : `Проверено ${checked} из ${total} — ничего не нашлось`) + ` · за ${took}` + (routerNote ? ` · ⚠ ${routerNote}` : '');
   } catch (err) {
     if (err.name === 'AbortError') {
-      status.textContent = `Остановлено · проверено ${checked} из ${total} · найдено ${found}`;
+      status.textContent = `Остановлено · проверено ${checked} из ${total} · найдено ${found} · за ${spent()}`;
     } else {
       status.textContent = `Ошибка: ${err.message}`;
       showToast('error', err.message);
     }
   } finally {
+    clearInterval(clock);
     scanAbort = null;
     el('scan-run').classList.remove('hidden');
     el('scan-stop').classList.add('hidden');

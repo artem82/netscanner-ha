@@ -58,8 +58,11 @@ function mountScan(app, hooks = {}) {
     }
 
     // Перебор сотни адресов идёт минуту и больше — находки отдаются потоком
-    // NDJSON, чтобы появлялись по мере обнаружения, а не разом в конце
-    res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+    // NDJSON, чтобы появлялись по мере обнаружения, а не разом в конце.
+    // Тип — text/event-stream, хотя внутри строки NDJSON (страница читает их сама):
+    // всё с «json» в типе Home Assistant сжимает, сжатие копит мелкие порции, и внутри
+    // HA результаты приходили только после конца поиска
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('X-Accel-Buffering', 'no');
     const send = (msg) => {
@@ -78,6 +81,7 @@ function mountScan(app, hooks = {}) {
     const session = begin();
     const customerId = currentId();
     const found = [];
+    const startedAt = Date.now();
     send({ type: 'start', total: range.to - range.from + 1, ...range });
     try {
       const result = await scan.scanRange(range, {
@@ -96,6 +100,7 @@ function mountScan(app, hooks = {}) {
         range: { subnet: range.subnet, from: range.from, to: range.to },
         complete: !aborted && !result.stopped,
         devices: found,
+        duration_ms: Date.now() - startedAt,
         ...(session.extra ? session.extra() : {}),
       });
       if (!aborted) {
@@ -115,7 +120,7 @@ function mountScan(app, hooks = {}) {
   // человек не запустил новый
   app.get('/api/scan/last', (req, res) => {
     const s = lastScan.load(currentId());
-    res.json(s ? { saved_at: s.saved_at, range: s.range, complete: s.complete, devices: s.devices || [] } : {});
+    res.json(s ? { saved_at: s.saved_at, range: s.range, complete: s.complete, duration_ms: s.duration_ms, devices: s.devices || [] } : {});
   });
 }
 
