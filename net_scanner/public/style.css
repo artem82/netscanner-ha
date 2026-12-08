@@ -5710,7 +5710,7 @@ a.dev-port-link:hover { border-color: var(--accent); }
 
 /* Внутри Home Assistant остаются только «Сеть» и «Настройки» */
 html[data-ha] .area-groups,
-html[data-ha] .area-tab[data-area="sniff"],
+html[data-ha] .no-ha,
 html[data-ha] .scan-field { display: none; }
 
 /* Значок Home Assistant у названия: видно, что открыта версия для него, а не программа на компьютере */

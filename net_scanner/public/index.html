@@ -7,7 +7,7 @@
   <!-- Значок вкладки браузера: «NS» в оранжевом круге -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="vendor/mdi/css/materialdesignicons.min.css" />
-  <link rel="stylesheet" href="style.css?v=0.5.7" />
+  <link rel="stylesheet" href="style.css?v=0.5.8" />
 </head>
 <body>
   <div class="layout">
@@ -337,11 +337,11 @@
 
           <!-- ===== Главное: кто куда подключается через роутер (таблица соединений Keenetic) ===== -->
           <div id="sn-pane-main">
-            <h3 class="net-set-title">Снифер · соединения через роутер</h3>
-            <p class="net-set-note">Кто в сети куда подключается прямо сейчас — по таблице соединений самого роутера Keenetic (на роутер ничего не ставится, ничего не сохраняется). Роутер — свой у снифера, заказчики тут ни при чём. «Скан сети» — список устройств роутера для выбора; «Старт» — соединения раз в 3 секунды; «Стоп» или уход из раздела — выход из роутера.</p>
+            <h3 class="net-set-title">Снифер · соединения через роутер Keenetic</h3>
+            <p class="net-set-note"><b>Только для роутеров Keenetic (Netcraze)</b> — с другими не работает. Кто в сети куда подключается прямо сейчас — по таблице соединений самого роутера (на роутер ничего не ставится и не записывается).<span class="no-ha"> Роутер — свой у снифера, заказчики тут ни при чём.</span> «Скан сети» — список устройств роутера для выбора; «Старт» — соединения раз в 3 секунды; «Стоп» или уход из раздела — выход из роутера.</p>
             <!-- Роутер снифера: свои адрес, логин, пароль (data/sniffer/router.json), сохраняются кнопкой -->
             <div class="sites-card sn-controls sn-router">
-              <div class="sn-field"><label for="sn-url">Адрес роутера</label><input type="text" id="sn-url" placeholder="192.168.1.1 или имя.netcraze.pro" autocomplete="off" spellcheck="false" /></div>
+              <div class="sn-field"><label for="sn-url">Адрес роутера Keenetic</label><input type="text" id="sn-url" placeholder="192.168.1.1 или имя.netcraze.pro" autocomplete="off" spellcheck="false" /></div>
               <div class="sn-field"><label for="sn-user">Логин</label><input type="text" id="sn-user" placeholder="admin" autocomplete="off" spellcheck="false" /></div>
               <div class="sn-field"><label for="sn-pass">Пароль</label><span class="pass-wrap"><input type="password" id="sn-pass" spellcheck="false" autocomplete="new-password" /><button type="button" class="pass-eye" data-for="sn-pass" title="Показать пароль"><i class="mdi mdi-eye"></i></button></span></div>
               <div class="sn-buttons">
@@ -510,6 +510,6 @@
 
   <div class="toasts" id="toasts"></div>
 
-  <script src="app.js?v=0.5.7"></script>
+  <script src="app.js?v=0.5.8"></script>
 </body>
 </html>

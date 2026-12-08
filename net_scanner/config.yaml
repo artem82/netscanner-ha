@@ -1,7 +1,7 @@
 name: Net Scanner
-version: "0.5.7"
+version: "0.5.8"
 slug: net_scanner
-description: Поиск устройств в локальной сети — Wiren Board, Home Assistant, камеры, UniFi, Proxmox, Modbus TCP
+description: Поиск устройств в локальной сети — Wiren Board, Home Assistant, камеры, UniFi, Proxmox, Modbus TCP; снифер для роутеров Keenetic
 arch:
   - aarch64
   - amd64

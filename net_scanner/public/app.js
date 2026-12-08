@@ -53,8 +53,27 @@ async function copyToClipboard(text, okMessage = 'Скопировано') {
     await navigator.clipboard.writeText(text);
     showToast('success', okMessage);
   } catch {
-    showToast('error', 'Не удалось скопировать — выделите текст вручную');
+    if (copyByField(text)) showToast('success', okMessage);
+    else showToast('error', 'Не удалось скопировать — выделите текст вручную');
   }
+}
+
+// По http (Home Assistant в локальной сети) navigator.clipboard браузер не даёт —
+// копируем старым способом, через выделенное скрытое поле
+function copyByField(text) {
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(field);
+  field.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    // браузер запретил — скажем об этом выше
+  }
+  field.remove();
+  return ok;
 }
 
 async function readNdjson(res, onMessage) {
@@ -3825,8 +3844,8 @@ async function snRouterSave() {
 
 /** Параметры подключения для сервера — из сохранённого роутера снифера. */
 function snParamsOf() {
-  if (snRouterDirty) return { error: 'Сначала сохраните адрес, логин и пароль роутера («Сохранить»)' };
-  if (!snRouter.url) return { error: 'Впишите адрес роутера и нажмите «Сохранить»' };
+  if (snRouterDirty) return { error: 'Сначала сохраните адрес, логин и пароль роутера Keenetic («Сохранить»)' };
+  if (!snRouter.url) return { error: 'Впишите адрес роутера Keenetic и нажмите «Сохранить»' };
   if (!snRouter.username) return { error: 'Впишите логин роутера и нажмите «Сохранить»' };
   return { url: snRouter.url, username: snRouter.username, password: snRouter.password };
 }

@@ -1,10 +1,11 @@
 {
   "name": "net-scanner-ha",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "private": true,
   "dependencies": {
     "@mdi/font": "^7.4.47",
     "express": "^4.19.2",
+    "hash-wasm": "^4.13.0",
     "mqtt": "^5.15.2"
   }
 }
