@@ -14,3 +14,4 @@ ingress: true
 ingress_port: 0
 panel_icon: mdi:lan
 panel_title: Net Scanner
+url: "https://github.com/artem82/netscanner-ha"
