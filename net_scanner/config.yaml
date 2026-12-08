@@ -1,0 +1,16 @@
+name: Net Scanner
+version: "0.5.5"
+slug: net_scanner
+description: Поиск устройств в локальной сети — Wiren Board, Home Assistant, камеры, UniFi, Proxmox, Modbus TCP
+arch:
+  - aarch64
+  - amd64
+# У базового образа Home Assistant свой init
+init: false
+# Без сети хоста поиск не видел бы MAC-адреса и производителей
+host_network: true
+ingress: true
+# 0 — порт выбирает Supervisor: в сети хоста постоянный порт мог бы оказаться занят
+ingress_port: 0
+panel_icon: mdi:lan
+panel_title: Net Scanner

@@ -1,0 +1,5714 @@
+:root {
+  --bg: #14161a;
+  --bg-elevated: #1b1e24;
+  --bg-elevated-2: #21252c;
+  --border: #2a2e36;
+  --text: #e4e6eb;
+  --text-muted: #9aa1ac;
+  --accent: #4f8cff;
+  --accent-hover: #6b9fff;
+  --danger: #e5534b;
+  --danger-hover: #f06b63;
+  --success: #3fb950;
+  /* Фирменный цвет программы. В WB Studio здесь зелёный Wiren Board,
+     в HA Studio — синий Home Assistant, в Net Scanner — оранжевый, чтобы
+     вкладку сканера не путать со студиями. Имя переменной оставлено
+     прежним, чтобы style.css оставался общим и правки переносились
+     копированием файла целиком */
+  --wb-green: #f0a030;
+  --radius: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.layout {
+  min-height: 100vh;
+}
+
+/* Боковой панели больше нет: объекты показываются плитками в основной
+   области, как хосты в терминальных клиентах. Узкая колонка со списком
+   отнимала место у таблиц, ради которых программа и нужна. */
+/* Шапка: логотип производителя и название программы через разделитель.
+   Логотип — не украшение: он сразу говорит, с каким железом работаем */
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.app-logo {
+  display: block;
+  height: 29px;
+  width: auto;
+  border-radius: 6px;
+}
+
+/* Разделитель отделяет чужой логотип от названия программы:
+   без него читалось бы как одно длинное «логотип и WB Studio» */
+.app-name {
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+  line-height: 29px;
+}
+
+.app-name-accent {
+  color: var(--wb-green);
+}
+
+/* Слева список объектов, справа карточка выбранного.
+   Как в терминальных клиентах: видно и весь парк, и то, к чему
+   подключаешься прямо сейчас. */
+.connect-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 18px;
+  align-items: start;
+}
+
+/* На узком экране колонки складываются в одну */
+@media (max-width: 1100px) {
+  .connect-layout { grid-template-columns: 1fr; }
+}
+
+/* Форма в правой колонке узкая, поэтому поля идут в одну колонку
+   и тянутся на всю её ширину: жёсткие 320 px, рассчитанные на широкую
+   карточку, здесь вылезали бы за край */
+.connect-layout .connect-card .row {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.connect-layout .connect-card label.half,
+.connect-layout .connect-card label.quarter,
+.connect-layout .connect-card label.small,
+.connect-layout .connect-card label.grow {
+  width: 100%;
+}
+
+/* Кнопки внизу карточки: подключение — главное действие, во всю ширину */
+.connect-layout .connect-card .row.actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.connect-layout .connect-card .row.actions .btn { flex: 1 1 auto; }
+
+.connect-layout .connect-card #connect-btn {
+  flex: 1 1 100%;
+  padding: 11px 16px;
+  font-size: 14px;
+}
+
+/* Строка сохранённых адресов в узкой колонке переносится */
+.connect-layout .host-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* Карточка со списком объектов */
+.sites-card {
+  margin-bottom: 0;
+  padding: 16px 18px 18px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* Отступ у заголовка со списком объектов больше общего: кнопка «Новый объект»
+   стояла вплотную к плиткам и читалась как одна из них */
+.sites-card .files-header {
+  margin-bottom: 16px;
+}
+
+/* Разделы карточки: «Объекты» и «Инструменты». Переключатель из двух
+   скруглённых половинок в общей подложке — видно, что это выбор одного
+   из двух, а не две отдельные кнопки */
+.area-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.area-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 18px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+
+.area-tab:hover {
+  color: var(--text);
+}
+
+/* Выбранный — фирменным зелёным с белым текстом */
+.area-tab.area-active {
+  background: var(--wb-green);
+  color: #fff;
+}
+
+.area-tab.area-active:hover {
+  color: #fff;
+}
+
+/* «+ Новый объект» — в том же ключе, что и разделы: скруглённый, того же
+   кегля и высоты, чтобы шапка читалась одной строкой, а не набором
+   разнокалиберных кнопок */
+#new-site-btn {
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Полоса инструментов под шапкой списка. Инструменты не относятся
+   к объектам — они про сеть и пароли, — поэтому и выглядят иначе,
+   чем «+ Новый объект»: без заливки, с иконкой и подписью слева */
+.tools-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tools-label {
+  margin-right: 2px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+
+/* Ссылка на соседнее приложение (Поиск в сети → Net Scanner) выглядит
+   так же, как кнопки инструментов, — без подчёркивания ссылки */
+a.tool-btn {
+  text-decoration: none;
+}
+
+.tool-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* Открытый инструмент виден по кнопке: панель заняла место списка
+   объектов, и должно быть понятно, чем именно она открыта */
+.tool-btn.tool-active {
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.14);
+  color: var(--text);
+}
+
+/* Поиск контроллеров — фирменным зелёным, тем же, что «Studio» в заголовке:
+   это главный инструмент и он про Wiren Board */
+.tool-btn.tool-wb {
+  border-color: rgba(92, 179, 0, 0.5);
+  color: var(--wb-green);
+}
+
+.tool-btn.tool-wb:hover {
+  border-color: var(--wb-green);
+  background: rgba(92, 179, 0, 0.12);
+  color: var(--wb-green);
+}
+
+.tool-btn.tool-wb.tool-active {
+  border-color: var(--wb-green);
+  background: rgba(92, 179, 0, 0.16);
+  color: var(--wb-green);
+}
+
+/* --- Генератор паролей --- */
+
+.pass-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.pass-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pass-row label,
+.pass-symbols-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.pass-profile select {
+  width: 230px;
+}
+
+.pass-row .pass-num input {
+  width: 74px;
+}
+
+/* Подсказка профиля: почему у этой системы такие правила. Она здесь
+   по прямой просьбе — без неё выбор «для камеры» ничего не объясняет */
+.pass-hint {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.pass-hint:empty {
+  display: none;
+}
+
+/* Обязательная часть пароля и объяснение, что получится. Объяснение
+   нужно: по строке со звёздочкой не всегда видно, где встанет метка */
+.pass-fixed-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pass-fixed-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.pass-fixed-row input {
+  width: 230px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.pass-fixed-help {
+  padding-bottom: 7px;
+  font-size: 12px;
+  color: var(--wb-green);
+}
+
+.pass-rules {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pass-rules label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.pass-rules .pass-symbols-field {
+  flex-direction: row;
+  align-items: center;
+}
+
+.pass-rules .pass-symbols-field input {
+  width: 150px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.pass-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pass-results:not(:empty) {
+  margin-top: 12px;
+}
+
+.pass-row-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* Пароль моноширинным: в нём различают l и 1, O и 0 — и это как раз
+   те символы, из-за которых их и путают */
+.pass-value {
+  flex: 1;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 13px;
+  color: var(--text);
+  user-select: all;
+}
+
+.pass-empty {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+/* Панель поиска контроллеров. Скрыта до нажатия: нужна редко, а места
+   занимает столько же, сколько ряд плиток */
+.scan-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.scan-range {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.scan-range label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.scan-range input {
+  width: 150px;
+}
+
+/* Номера октетов короткие — поле во всю ширину выглядело бы нелепо */
+.scan-range .scan-num input {
+  width: 74px;
+}
+
+/* Подсети объектов и локальных интерфейсов — в один клик, чтобы не набирать
+   октеты руками */
+.scan-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.scan-hints:not(:empty) {
+  margin-top: 10px;
+}
+
+.scan-chip {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  font-family: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s;
+}
+
+.scan-chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.scan-status {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.scan-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scan-results:not(:empty) {
+  margin-top: 10px;
+}
+
+.scan-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* Контроллер и «просто что-то живое» различаются полосой слева: в списке
+   из десятка строк нужное должно находиться взглядом, а не чтением */
+.scan-row.scan-wb {
+  border-left-color: var(--success);
+}
+
+/* Соседи контроллера на объекте: у каждого свой цвет полосы, чтобы
+   в списке они различались без чтения */
+.scan-row.scan-camera {
+  border-left-color: var(--danger);
+}
+
+/* Home Assistant — тёмно-синий, UniFi — голубой: рядом на объекте они
+   стоят часто, и различаться должны с одного взгляда */
+.scan-row.scan-ha {
+  border-left-color: #2f4bc4;
+}
+
+.scan-row.scan-unifi {
+  border-left-color: #4dc4ff;
+}
+
+.scan-row.scan-proxmox {
+  border-left-color: #e0a03e;
+}
+
+/* Modbus TCP — фиолетовый: промышленный протокол, цвет не пересекается
+   с остальными соседями по списку */
+.scan-row.scan-modbus {
+  border-left-color: #a266d9;
+}
+
+.scan-row.scan-other {
+  border-left-color: var(--border);
+  color: var(--text-muted);
+}
+
+/* «Устройство в сети» (ничего не опознано, но адрес живой) — салатовый: отличается от
+   серых «SSH» и «Свой порт» и не совпадает с цветами остальных видов */
+.scan-row.scan-alive {
+  border-left-color: #9acd32;
+  color: var(--text-muted);
+}
+
+/* Сама надпись вида — салатовая (слово пользователя), а не только полоса слева */
+.scan-row.scan-alive .scan-kind {
+  color: #9acd32;
+}
+
+.scan-host {
+  min-width: 112px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.scan-kind {
+  min-width: 190px;
+}
+
+.scan-facts {
+  flex: 1;
+  color: var(--text-muted);
+}
+
+.scan-use {
+  flex-shrink: 0;
+}
+
+.sites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.sites-empty {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.site-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.site-card:hover { border-color: var(--accent); }
+
+/* Выбранный в форме — синей рамкой; открытый вкладкой — ещё и подложкой,
+   чтобы отличать «сейчас правлю» от «уже подключён» */
+.site-card-active {
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.08);
+}
+
+.site-card-open { border-color: rgba(63, 185, 80, 0.45); }
+
+.site-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* Заказчик и примечание — белым, но мельче названия: их читают,
+   а не пробегают глазами, как технический адрес ниже */
+.site-customer {
+  font-size: 12px;
+  color: var(--text);
+}
+
+/* Примечание — жёлтым и на кегль крупнее: «баня», «на террасе» — то, чем
+   объекты одного заказчика различают между собой, и оно должно
+   бросаться в глаза, а не сливаться с ФИО */
+.site-note {
+  font-size: 13px;
+  color: #e3b341;
+}
+
+.site-host {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Зелёный кружок — объект открыт вкладкой */
+.site-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.18);
+}
+
+/* Серийный номер контроллера, закреплённого за объектом */
+.site-serial {
+  margin-top: 2px;
+  font-size: 11px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: #8fb4ff;
+}
+
+/* Кнопка «снимки» под серийником: та же плашка с обводкой, что «сменить»
+   под адресом в таблице — обводка отличает кнопку от подписи рядом */
+.site-snapshots {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  height: 21px;
+  margin-top: 5px;
+  padding: 0 10px;
+  border: 1px solid rgba(181, 122, 62, 0.5);
+  border-radius: 999px;
+  background: rgba(181, 122, 62, 0.15);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #d9a066;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.site-snapshots:hover {
+  background: rgba(181, 122, 62, 0.3);
+  border-color: #b57a3e;
+  color: #f0c592;
+}
+
+.main {
+  flex: 1;
+  padding: 32px;
+  /* Инструмент настольный: таблицы сущностей широкие, и на мониторе им
+     тесно в колонке под текст. Предел оставлен, чтобы на очень широком
+     экране строка не растягивалась до нечитаемой длины. */
+  max-width: 1320px;
+}
+
+/* Вкладки открытых объектов — над основными.
+   Отдельный ряд, потому что уровень другой: основные вкладки переключают
+   раздел внутри объекта, эти — сам объект. */
+.sessions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+/* Пустой ряд объясняет сам себя, а не молчит */
+.sessions-empty {
+  padding: 7px 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.session {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.session:hover { color: var(--text); }
+
+.session-active {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--bg-elevated-2);
+}
+
+/* Огонёк: данные объекта загружены и лежат в памяти */
+.session-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.18);
+}
+
+/* Две строки: название и под ним адрес с серийником. Названия объектов
+   бывают похожими, а адрес и железо всегда разные — по ним и различают */
+.session-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.session-name {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-meta {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 400;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: var(--text-muted);
+}
+
+/* Первая вкладка — список объектов. Всегда на месте, поэтому без крестика
+   и без огонька: закрывать её нечего, состояния у неё нет */
+.session-sites { padding-right: 12px; }
+
+.session-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Кнопки внутри вкладки проявляются по наведению: в ряду из нескольких
+   объектов постоянные значки создавали бы рябь */
+.session-btn {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, color 0.12s, background 0.12s;
+}
+
+.session:hover .session-btn,
+.session-active .session-btn { opacity: 1; }
+
+.session-btn:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* Вкладки */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 11px 18px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.tab:hover:not(:disabled) { color: var(--text); }
+
+.tab-active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.tab:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Иконка вкладки. Приглушена у неактивных: цветной эмодзи ярче текста,
+   и без этого он перетягивал бы внимание на выключенные вкладки */
+.tab-icon {
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0.65;
+  transition: opacity 0.12s;
+}
+
+/* Иконка шрифтом рисуется мельче эмодзи при одном кегле — уравниваем,
+   чтобы «Сущности» не выбивались из ряда вкладок */
+.tab-icon .mdi {
+  font-size: 17px;
+}
+
+.tab:hover:not(:disabled) .tab-icon,
+.tab-active .tab-icon { opacity: 1; }
+
+.tab-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(79, 140, 255, 0.18);
+  color: #8fb4ff;
+}
+
+/* Индикатор состояния на вкладке: красный — нет подключения, зелёный — есть */
+.tab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--danger);
+  box-shadow: 0 0 0 3px rgba(229, 83, 75, 0.15);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.tabs.connected .tab-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.18);
+}
+
+/* Подвкладки «Сущностей» — домены Home Assistant.
+   Второй уровень намеренно другой формы: верхние вкладки подчёркиваются
+   снизу, эти — таблетки на подложке. Так видно, что они вложенные,
+   а не ещё один равноправный ряд. */
+.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.subtab {
+  background: none;
+  border: none;
+  border-radius: 7px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.12s, color 0.12s;
+}
+
+.subtab:hover:not(.subtab-active) {
+  color: var(--text);
+  background: var(--bg-elevated-2);
+}
+
+.subtab-active {
+  color: var(--text);
+  background: var(--bg-elevated-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Иконка домена перед названием подвкладки. Взята из того же набора MDI,
+   которым Home Assistant рисует сущности, — те же значки человек увидит
+   и у себя в HA. Приглушена у неактивных, как и у верхних вкладок */
+.subtab-icon {
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.6;
+  transition: opacity 0.12s;
+}
+
+.subtab:hover .subtab-icon,
+.subtab-active .subtab-icon { opacity: 1; }
+
+.subtab-active .subtab-icon { color: var(--accent); }
+
+/* «Каналы» — не домен, а разбор: значок вопроса и красный, пока не разобрано */
+.subtab-inbox .subtab-icon { color: #e6a528; }
+
+.subtab-count {
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 20px;
+  padding: 1px 6px;
+  text-align: center;
+  border-radius: 999px;
+  background: rgba(154, 161, 172, 0.16);
+  color: var(--text-muted);
+}
+
+.subtab-active .subtab-count {
+  background: rgba(79, 140, 255, 0.18);
+  color: #8fb4ff;
+}
+
+/* «Каналы» — распределитель, а не домен HA, поэтому прижат к правому краю
+   своей строки. Подвкладок теперь восемь, в один ряд они не помещаются
+   и переносятся на второй — `flex-wrap` у .subtabs это уже делает */
+.subtab-inbox {
+  margin-left: auto;
+}
+
+.subtab-count-warn,
+.subtab-active .subtab-count-warn {
+  background: rgba(229, 83, 75, 0.18);
+  color: #ff9a93;
+}
+
+/* Таблица сущностей */
+.ent-table {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  table-layout: fixed;
+}
+
+.ent-table th,
+.ent-table td {
+  vertical-align: middle;
+  padding: 9px 14px;
+}
+
+/* Подписи колонок — по нижнему краю шапки, чтобы стояли на одной линии
+   независимо от того, в одно слово подпись или в два */
+.ent-table th {
+  vertical-align: bottom;
+}
+
+/* Поля строки — одной высоты и по центру ячейки.
+   Список и текстовое поле считают высоту по-разному: `select` ниже, чем
+   `input`, и при выравнивании по верху «Комната» с «Иконкой» вставали
+   выше «Примечания», хотя строка одна */
+.ent-room,
+.ent-func,
+.ent-note,
+.ent-icon {
+  height: 30px;
+  line-height: 1;
+}
+
+/* Ширины заданы явно, и колонка идентификатора ограничена: без предела она
+   растягивалась на всё свободное место и утаскивала «Функцию» с «Комнатой»
+   к правому краю, хотя работают именно с ними */
+.ent-table th:nth-child(1) { width: 100px; }
+.ent-table th:nth-child(2) { width: 330px; }
+.ent-table th:nth-child(3) { width: 175px; }
+.ent-table th:nth-child(4) { width: 190px; }
+.ent-table th:nth-child(5) { width: 190px; }
+.ent-table th:nth-child(6) { width: 200px; }
+.ent-table th:nth-child(7) { width: 52px; }
+
+/* Адрес на шине — то, чем сущность сверяют с железом.
+   Стоит первым и набран моноширинным, чтобы адреса читались столбиком. */
+.ent-addr-cell { text-align: right; }
+
+.ent-addr {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  /* Тот же оранжевый, что у адреса в окне настроек и в заголовке карточки:
+     номер канала и адрес на шине везде читаются одинаково и не сливаются
+     с белым идентификатором сущности в соседней колонке */
+  color: #e6a528;
+}
+
+.ent-port {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Идентификатор сущности — главное поле строки, а не сноска под именем */
+.ent-id {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  /* Идентификатор читают посимвольно и сверяют глазами, поэтому он крупнее
+     остального текста строки, а не вровень с ним */
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.ent-name {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ent-empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Комната назначается прямо в строке */
+.ent-room {
+  width: 100%;
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ent-room:hover { border-color: var(--accent); }
+
+.ent-room:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Неназначенная комната приглушена — видно, где ещё не работали */
+.ent-room-empty { color: var(--text-muted); }
+
+/* Функция канала выбирается так же, как комната */
+.ent-func {
+  width: 100%;
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ent-func:hover { border-color: var(--accent); }
+
+.ent-func:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Пока функция не выбрана, канал никуда не попадёт и в выгрузку не пойдёт —
+   поэтому подсвечиваем, а не просто приглушаем, как неназначенную комнату */
+.ent-func-empty {
+  color: #e6a528;
+  border-color: rgba(230, 165, 40, 0.35);
+}
+
+/* Примечание и иконка — свободный ввод в том же виде, что и списки рядом,
+   чтобы строка читалась одной полосой полей, а не лесенкой */
+.ent-note,
+.ent-icon {
+  width: 100%;
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+}
+
+/* Иконка выбирается списком, как комната и функция */
+.ent-icon {
+  cursor: pointer;
+}
+
+/* Картинка иконки слева от поля: видно, что именно выбрано,
+   без похода в каталог MDI */
+.ent-icon-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ent-icon-cell .ent-icon { flex: 1; min-width: 0; }
+
+.ent-icon-preview,
+.ent-icon-empty {
+  flex-shrink: 0;
+  width: 20px;
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+}
+
+.ent-icon-preview { color: var(--accent); }
+
+/* Поле пустое или имя не из набора — кружок приглушённым,
+   чтобы «не выбрано» отличалось от «выбрано, но такого имени нет» */
+.ent-icon-empty {
+  color: var(--text-muted);
+  opacity: 0.4;
+}
+
+.ent-note:hover,
+.ent-icon:hover { border-color: var(--accent); }
+
+.ent-note:focus,
+.ent-icon:focus { border-color: var(--accent); }
+
+.ent-note::placeholder,
+.ent-icon::placeholder {
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+
+/* Шестерёнка прижата к правому краю строки, как в таблице устройств */
+.ent-gear-cell {
+  text-align: right;
+  padding-right: 10px;
+}
+
+/* Карточка устройства: заголовок со сводкой и список каналов под ним.
+   Не модальное окно — карточки живут в потоке, и раскрыть можно сразу
+   несколько, чтобы сравнить два модуля между собой. */
+.ent-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.ent-card-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ent-card-head:hover { background: var(--bg-elevated-2); }
+
+.ent-card-toggle {
+  width: 12px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.ent-card-type {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* Адрес в заголовке — по нему карточку и опознают */
+.ent-card-addr {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: #e6a528;
+}
+
+.ent-card-port {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Сводка прижата вправо: сколько каналов разобрано и куда они попали */
+.ent-card-summary {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ent-card-done {
+  font-weight: 700;
+  color: var(--success);
+}
+
+.ent-card-todo {
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ent-card-rooms {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 30%;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ent-card.collapsed .ent-card-body { display: none; }
+
+/* Внутри карточки таблица без собственной рамки — рамку держит карточка */
+.ent-card-body .ent-table {
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Кнопка «Код» рядом с экспортом: карточка Lovelace — не выгрузка,
+   поэтому кнопка вторичная и синевой Home Assistant не притворяется */
+.btn-card {
+  flex-shrink: 0;
+  padding: 7px 16px;
+  font-size: 13px;
+}
+
+/* Команда, которую выполняли на контроллере — рядом с её выводом:
+   иначе непонятно, к чему относится ответ */
+.run-cmd {
+  display: block;
+  margin-top: 4px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.card-hint {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Сам код: моноширинный, со скроллом вбок — YAML переносить нельзя,
+   перенос строки меняет смысл */
+.card-code {
+  margin: 0;
+  padding: 14px 16px;
+  max-height: 50vh;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  white-space: pre;
+}
+
+/* Список топиков устройства в окне настроек */
+.topic-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.topic-row:last-child { border-bottom: none; }
+
+/* Имя контрола — то, по чему его ищут глазами */
+.topic-name {
+  width: 190px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.topic-path {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  color: #8fb4ff;
+  word-break: break-all;
+}
+
+/* Кнопка копирования: проявляется по наведению на строку,
+   чтобы длинный список не рябил рядами одинаковых значков */
+.copy-btn {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text-muted);
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.topic-row:hover .copy-btn,
+.copy-btn:focus-visible { opacity: 1; }
+
+.copy-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+/* Подтверждение — на самой кнопке: всплывающее уведомление на каждое
+   копирование мешало бы копировать подряд */
+.copy-btn-done {
+  opacity: 1;
+  color: var(--success);
+  border-color: var(--success);
+}
+
+/* Кнопка «Скопировать все» в заголовке раздела видна всегда */
+#topics-copy-all { opacity: 1; }
+
+.ent-warn {
+  margin-bottom: 12px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: rgba(230, 165, 40, 0.12);
+  border: 1px solid rgba(230, 165, 40, 0.3);
+  color: #e6a528;
+}
+
+.connect-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.connect-card h2 {
+  margin: 0 0 18px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+label.grow { flex: 1; }
+label.small { width: 110px; }
+
+/* Поля формы подключения не тянутся на всю ширину карточки: имя объекта,
+   заказчик и примечание — короткие строки, а логин с паролем и того короче.
+   Растянутое поле обещает, что туда влезет абзац, — это неправда. */
+label.half { width: 320px; }
+
+/* Сохранённые адреса объекта — кнопками под полем хоста */
+.host-row {
+  align-items: center;
+  gap: 10px;
+  margin-top: -6px;
+}
+
+.host-row-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.host-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.host-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.host-chip:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+/* Крестик убирает адрес из списка. Появляется по наведению: в ряду
+   из нескольких адресов постоянные крестики только мешали бы читать */
+.host-chip-x {
+  opacity: 0;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text-muted);
+  transition: opacity 0.12s, color 0.12s;
+}
+
+.host-chip:hover .host-chip-x { opacity: 1; }
+.host-chip-x:hover { color: var(--danger); }
+
+/* Адрес, который сейчас в поле */
+.host-chip-active {
+  color: #8fb4ff;
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.12);
+}
+label.quarter { width: 250px; }
+
+input[type="text"],
+input[type="password"],
+input[type="number"] {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 10px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--accent);
+}
+
+input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* Поле пароля, когда пароль уже сохранён для объекта */
+input.has-saved-password {
+  border-color: rgba(63, 185, 80, 0.45);
+}
+
+input.has-saved-password::placeholder {
+  color: #7ee08c;
+}
+
+/* Предупреждение о неверной раскладке клавиатуры */
+.layout-warning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(230, 165, 40, 0.12);
+  border: 1px solid rgba(230, 165, 40, 0.35);
+}
+
+.layout-warning-text {
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e6a528;
+}
+
+.checkbox-row {
+  align-items: center;
+}
+
+.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: auto;
+}
+
+.actions {
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btn {
+  border: none;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.6; cursor: default; }
+
+.btn-secondary {
+  background: var(--bg-elevated-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: #2a2f38; }
+
+.btn-danger {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+.btn-danger:hover { background: rgba(229, 83, 75, 0.1); color: var(--danger-hover); }
+
+.status {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.status.error {
+  background: rgba(229, 83, 75, 0.12);
+  color: #ff8078;
+  border: 1px solid rgba(229, 83, 75, 0.35);
+}
+
+.status.info {
+  background: rgba(79, 140, 255, 0.1);
+  color: #8fb4ff;
+  border: 1px solid rgba(79, 140, 255, 0.3);
+}
+
+.status.success {
+  background: rgba(63, 185, 80, 0.1);
+  color: #7ee08c;
+  border: 1px solid rgba(63, 185, 80, 0.3);
+}
+
+.hidden { display: none !important; }
+
+/* Модальное окно настроек устройства */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.modal-close:hover { background: var(--bg-elevated-2); color: var(--text); }
+
+.modal-body { padding: 20px; }
+
+/* Окно подтверждения выгрузки */
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 20px 20px;
+}
+
+/* Куда класть файлы — главное, что человек должен унести из этого окна:
+   папка includes и папка mqtt в Home Assistant устроены по-разному,
+   и файл, положенный не туда, молча не подхватится */
+.export-warn {
+  margin-bottom: 16px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  background: rgba(230, 165, 40, 0.12);
+  border: 1px solid rgba(230, 165, 40, 0.32);
+  color: #e6a528;
+}
+
+.export-file {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.export-file:last-child { border-bottom: none; }
+
+.export-file-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Путь — то единственное, ради чего это окно и открывается:
+   его переносят руками, поэтому он крупнее всего остального */
+.export-file-target {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 600;
+  color: #8fb4ff;
+  word-break: break-all;
+}
+
+.export-file-count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.modal-device {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+
+.md-type {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-weight: 700;
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* Modbus-адрес рядом с типом — тот же оранжевый, что и в привязках,
+   чтобы адрес везде читался одинаково */
+.md-addr {
+  margin-left: 10px;
+  color: #ffa94d;
+}
+
+.md-port { color: var(--text-muted); }
+
+/* Раскладка каналов диммера — над списком входов.
+   Подпись синим, значение фирменным зелёным: строка не теряется
+   среди остального текста окна, а «W+W+W+W» видно первым */
+.inputs-dimmer {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.inputs-dimmer b {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 14px;
+  color: var(--wb-green);
+}
+
+.addr-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.addr-row label { flex: 1; }
+
+.addr-arrow {
+  color: var(--text-muted);
+  padding-bottom: 10px;
+}
+
+#addr-current {
+  color: var(--text-muted);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.addr-error {
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #ff8078;
+}
+
+.cmd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cmd-box {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #7ee08c;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.cmd-actions {
+  display: inline-flex;
+  gap: 8px;
+}
+
+/* Кнопка выполнения — под блоком команд, а не рядом с копированием */
+.cmd-actions-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+/* Секции в окне настроек устройства */
+.modal-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.modal-section-head h4 {
+  margin: 0;
+  /* это заголовок раздела — размер как у заголовка окна, а не как у подписи */
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Каналы устройства с выбором комнаты */
+.chan-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.chan-row:last-child { border-bottom: none; }
+
+.chan-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.chan-note {
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* Ключ канала — то, к чему привязывается комната.
+   Читается часто, поэтому крупнее подписи и своим цветом */
+.chan-key {
+  font-size: 13px;
+  color: #7ee08c;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chan-select {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+}
+
+.chan-select:focus { border-color: var(--accent); }
+
+/* Действия на нажатия входа (WB-LED): короткое, длинное, двойное.
+   Стоят под своим входом, а разделительная линия переезжает на них —
+   иначе она резала вход и его же действия пополам */
+.chan-row:has(+ .chan-actions) { border-bottom: none; }
+
+.chan-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 0 8px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chan-actions:last-child { border-bottom: none; }
+
+.chan-action {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Вид нажатия — колонкой: так видно, что чем отличается,
+   не вчитываясь в каждую строку */
+.chan-action-type {
+  flex-shrink: 0;
+  width: 120px;
+  color: var(--text);
+}
+
+/* Редактор этажей и комнат */
+.rooms-editor {
+  display: flex;
+  gap: 24px;
+}
+
+.rooms-col { flex: 1; }
+
+.rooms-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.rooms-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.rooms-row input,
+.rooms-row select {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 9px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.rooms-row input:focus,
+.rooms-row select:focus { border-color: var(--accent); }
+
+.rooms-row select { max-width: 150px; }
+
+.btn-remove {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px 9px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.btn-remove:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.rooms-empty {
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 8px 0;
+}
+
+/* Панель подтверждения: оба адреса написаны явно */
+.confirm-panel {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: rgba(229, 83, 75, 0.08);
+  border: 1px solid rgba(229, 83, 75, 0.4);
+}
+
+.confirm-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ff8078;
+  margin-bottom: 10px;
+}
+
+.confirm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.confirm-table td {
+  padding: 4px 0;
+  border: none;
+}
+
+.confirm-table td:first-child {
+  width: 110px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.confirm-from,
+.confirm-to {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 15px;
+}
+
+.confirm-from { color: var(--text-muted); }
+.confirm-to { color: #7ee08c; }
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Результат выполнения смены адреса по шагам */
+.run-result {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.run-verdict {
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.run-verdict code {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.run-step {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.run-ok { color: #7ee08c; }
+.run-ok.run-verdict { background: rgba(63, 185, 80, 0.12); border: 1px solid rgba(63, 185, 80, 0.35); }
+
+.run-fail { color: #ff8078; }
+.run-fail.run-verdict { background: rgba(229, 83, 75, 0.12); border: 1px solid rgba(229, 83, 75, 0.35); }
+
+.run-out {
+  color: var(--text-muted);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Команда проверки — второстепенная, поэтому спокойнее по цвету */
+.cmd-box-check {
+  color: var(--text-muted);
+}
+
+.modal-note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: rgba(230, 165, 40, 0.1);
+  border: 1px solid rgba(230, 165, 40, 0.3);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #e6a528;
+}
+
+.modal-note code {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* Всплывающие уведомления — поверх всего, видны с любой вкладки */
+.toasts {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 460px;
+}
+
+.toast {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: toast-in 0.18s ease-out;
+}
+
+.toast-hiding {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast-success {
+  background: #1d3a24;
+  color: #9ceaa8;
+  border: 1px solid rgba(63, 185, 80, 0.5);
+}
+
+.toast-error {
+  background: #3a1f1d;
+  color: #ff9d96;
+  border: 1px solid rgba(229, 83, 75, 0.5);
+}
+
+.toast-info {
+  background: #1b2a44;
+  color: #a8c6ff;
+  border: 1px solid rgba(79, 140, 255, 0.5);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.summary {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 20px;
+  align-items: stretch;
+}
+
+/* Карточка контроллера с модулями расширения */
+.controller-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px 20px;
+  margin-bottom: 16px;
+}
+
+.controller-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.controller-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* Паспорт контроллера: серийник, модель, признак «знакомый / новый» */
+.controller-id {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.cid-sn {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.cid-model,
+.cid-host {
+  color: var(--text-muted);
+}
+
+.cid-host {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.cid-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cid-new {
+  background: rgba(79, 140, 255, 0.15);
+  color: #8fb4ff;
+  border: 1px solid rgba(79, 140, 255, 0.4);
+}
+
+.cid-known {
+  background: rgba(63, 185, 80, 0.12);
+  color: #7ee08c;
+  border: 1px solid rgba(63, 185, 80, 0.35);
+}
+
+.cid-warn {
+  background: rgba(230, 165, 40, 0.15);
+  color: #e6a528;
+  border: 1px solid rgba(230, 165, 40, 0.35);
+}
+
+/* Предупреждение о смене контроллера на объекте */
+.controller-warning {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: rgba(229, 83, 75, 0.12);
+  color: #ff8078;
+  border: 1px solid rgba(229, 83, 75, 0.35);
+}
+
+.controller-warning b {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* Рамка фото: подписи и картинка в одном контейнере, поэтому проценты
+   позиционирования совпадают с картинкой при любом её размере.
+   Размер фото задаётся здесь — сам файл трогать не нужно. */
+/* Фото слева, сетевые интерфейсы справа. Раньше интерфейсы шли под фото,
+   и справа от картинки оставалась пустота во всю ширину карточки */
+.controller-row {
+  display: grid;
+  grid-template-columns: minmax(0, 499px) minmax(0, 1fr);
+  /* Зазор заметный: фото и таблица интерфейсов — разные по смыслу блоки,
+     и вплотную они читались бы как один */
+  gap: 48px;
+  align-items: start;
+}
+
+/* На узком экране колонки складываются в одну */
+@media (max-width: 1000px) {
+  .controller-row { grid-template-columns: 1fr; }
+}
+
+/* Фото контроллера с подписями. Ширина рамки задаёт размер всего блока:
+   подписи над разъёмами позиционируются в процентах от неё, поэтому
+   IP-адреса и метки MOD1…MOD4 подстраиваются под картинку сами */
+.controller-frame {
+  max-width: 499px;
+  margin: 0;
+}
+
+/* Ряд подписей над картинкой: каждая привязана к своему слоту по X */
+.controller-slots {
+  position: relative;
+  height: 38px;
+  margin-bottom: 2px;
+}
+
+.slot-badge {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding-bottom: 10px;
+}
+
+/* Подписи уменьшены вместе с фото: на картинке 528 px прежние 12 px
+   и ширина до 140 px наезжали бы друг на друга */
+.slot-label {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(79, 140, 255, 0.15);
+  color: #8fb4ff;
+  border: 1px solid rgba(79, 140, 255, 0.4);
+  /* длинные названия модулей обрезаем, чтобы подпись не вылезала за край
+     фото — полное название есть в подсказке и в расшифровке под картинкой */
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slot-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Линия-указатель от подписи вниз к разъёму */
+.slot-line {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 12px;
+  background: rgba(79, 140, 255, 0.5);
+}
+
+.slot-empty .slot-label {
+  background: rgba(154, 161, 172, 0.12);
+  color: var(--text-muted);
+  border-color: var(--border);
+  font-weight: 600;
+}
+
+.slot-empty .slot-line {
+  background: var(--border);
+}
+
+/* Подписи с IP-адресами над разъёмами Ethernet */
+.slot-eth .slot-label {
+  background: rgba(63, 185, 80, 0.15);
+  color: #7ee08c;
+  border-color: rgba(63, 185, 80, 0.4);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.slot-eth .slot-line {
+  background: rgba(63, 185, 80, 0.5);
+}
+
+/* Сетевые интерфейсы под фото */
+/* Стоит рядом с фото, поэтому верхний отступ ни к чему: у соседа сверху
+   свой ряд подписей над разъёмами, и с отступом таблица уезжала бы вниз */
+.controller-network {
+  margin-top: 0;
+}
+
+.net-head {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.net-head code {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: var(--accent);
+}
+
+.net-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.net-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+.net-state {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.net-up { background: var(--success); }
+.net-down { background: var(--text-muted); opacity: 0.5; }
+
+.net-row b { min-width: 120px; }
+
+.net-iface {
+  color: var(--text-muted);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  min-width: 70px;
+}
+
+.net-ip {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: #7ee08c;
+}
+
+.net-none { color: var(--text-muted); }
+
+.net-error {
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.controller-image {
+  line-height: 0;
+}
+
+.controller-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.controller-missing {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+.controller-missing code {
+  color: var(--accent);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.controller-legend {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.legend-row:last-child { border-bottom: none; }
+
+.legend-row b {
+  color: var(--accent);
+  min-width: 44px;
+}
+
+.legend-row > span:nth-child(2) {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  min-width: 150px;
+}
+
+.legend-desc {
+  color: var(--text-muted);
+}
+
+.legend-empty b { color: var(--text-muted); }
+.legend-empty > span:nth-child(2) { color: var(--text-muted); }
+
+/* Поле MQTT-префикса на вкладке WB */
+.mqtt-prefix {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.mqtt-prefix label {
+  flex: 1;
+}
+
+/* Вкладка «Привязки» — карточки разведены цветом,
+   иначе два одинаковых блока сливаются в один */
+.mappings-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px 20px;
+  margin-bottom: 20px;
+}
+
+.mappings-card:last-child { margin-bottom: 0; }
+
+.card-rooms { border-left-color: #8b6dd1; }
+.card-climate { border-left-color: #41bdf5; }
+
+.card-icon {
+  margin-right: 6px;
+  font-size: 14px;
+}
+
+.card-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Отметка о несохранённых правках */
+.unsaved {
+  font-size: 11px;
+  color: #e6a528;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(230, 165, 40, 0.12);
+  border: 1px solid rgba(230, 165, 40, 0.35);
+}
+
+/* Обзор: какие каналы назначены каким комнатам */
+.rooms-overview {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.overview-head {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.overview-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.ov-room {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ov-room:last-child { border-bottom: none; }
+
+.ov-room-name {
+  min-width: 180px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ov-floor {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.ov-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ov-chip {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(139, 109, 209, 0.15);
+  color: #b9a3ea;
+  border: 1px solid rgba(139, 109, 209, 0.35);
+}
+
+.mappings-hint {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.mappings-hint code {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: var(--accent);
+}
+
+.map-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.map-device {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.map-meta {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Название устройства и порт — в одной строке сверху,
+   чтобы не мешали читать тип и адрес */
+.map-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.map-port {
+  font-size: 10px;
+  /* нейтрально-серый, приглушённее общего --text-muted:
+     порт нужен, но внимание на себя тянуть не должен */
+  color: #7c8288;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* Пояснение под таблицей — второстепенное, остаётся мелким */
+.map-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Modbus-адрес — по нему ищут устройство глазами, поэтому выделен */
+.map-addr {
+  color: #ffa94d;
+  font-weight: 700;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* Комната устройства в строке привязки */
+.map-room {
+  color: #b9a3ea;
+  font-weight: 600;
+}
+
+.map-arrow {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.map-select {
+  flex: 1;
+  max-width: 340px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.map-select:focus { border-color: var(--accent); }
+
+.map-suggest-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+}
+
+/* Строка экспорта в Home Assistant под таблицей устройств порта */
+/* Полоса экспорта над списком сущностей подвкладки.
+   Раньше она была подвалом внутри порта, отсюда одна верхняя граница;
+   теперь это самостоятельный блок и рамка нужна со всех сторон */
+.ha-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(3, 169, 244, 0.25);
+  border-radius: 10px;
+  background: rgba(3, 169, 244, 0.07);
+}
+
+/* Домен, для которого шаблона ещё нет: кнопки нет, и синевой не заманиваем */
+.ha-row-empty {
+  border-color: var(--border);
+  background: var(--bg-elevated);
+}
+
+.ha-row-empty .ha-badge {
+  background: rgba(154, 161, 172, 0.14);
+  color: var(--text-muted);
+}
+
+.ha-row-empty .ha-text { color: var(--text-muted); }
+
+.ha-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: rgba(3, 169, 244, 0.15);
+  color: #41bdf5; /* фирменный синий Home Assistant */
+  flex-shrink: 0;
+}
+
+.ha-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.ha-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ha-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.btn-ha {
+  background: #03a9f4;
+  color: #fff;
+  padding: 7px 16px;
+  font-size: 13px;
+}
+
+.btn-ha:hover { background: #29b6f6; }
+.btn-ha:disabled { opacity: 0.6; cursor: default; }
+
+/* Карточка со списком файлов конфигурации контроллера */
+.files-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+
+.files-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.files-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Состояние MQTT-брокера. Это важная строка: от неё зависит, свежие
+   топики в окне сущности или из прошлого снимка, — поэтому она сделана
+   заметной плашкой, а не мелкой сноской */
+.broker-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated-2);
+}
+
+.broker-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.broker-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.broker-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.broker-detail {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Числа — главное в строке: сразу видно, сколько снялось */
+.broker-detail b {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.broker-ok {
+  border-color: rgba(63, 185, 80, 0.35);
+  background: rgba(63, 185, 80, 0.08);
+}
+
+.broker-ok .broker-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.18);
+}
+
+/* Данные из прошлого снимка: не ошибка, но и не свежесть */
+.broker-stale {
+  border-color: rgba(230, 165, 40, 0.35);
+  background: rgba(230, 165, 40, 0.08);
+}
+
+.broker-stale .broker-dot {
+  background: #e6a528;
+  box-shadow: 0 0 0 3px rgba(230, 165, 40, 0.18);
+}
+
+.broker-fail {
+  border-color: rgba(229, 83, 75, 0.35);
+  background: rgba(229, 83, 75, 0.08);
+}
+
+.broker-fail .broker-dot {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px rgba(229, 83, 75, 0.18);
+}
+
+.files-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.file-row:last-child { border-bottom: none; }
+
+.file-icon {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.file-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.file-title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.file-path {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.file-size {
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.file-row-missing .file-icon,
+.file-row-missing .file-size {
+  color: var(--danger);
+}
+
+.file-row-missing .file-title,
+.file-row-missing .file-path {
+  color: var(--text-muted);
+}
+
+.btn-small {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+.history-panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.history-head .hint {
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.history-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.history-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.history-list li:last-child { border-bottom: none; }
+
+.history-list li.empty {
+  color: var(--text-muted);
+  justify-content: flex-start;
+}
+
+.history-list a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.history-list a:hover { color: var(--accent-hover); }
+
+/* Строка режима входа. Высота и кегль те же, что у строки выхода
+   в соседней колонке, — иначе IN1 и OUT1 не встают на один уровень */
+.mode-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  height: 21px;
+  font-size: 12px;
+  white-space: normal;
+}
+
+.mode-line + .mode-line {
+  margin-top: 4px;
+}
+
+/* Общие строки внизу по высоте свободны: ровнять по входам их не нужно */
+.mode-extra {
+  height: auto;
+}
+
+/* Общие строки — «Диммер», «При включении» — уходят вниз и отделяются
+   от списка входов */
+.mode-extra {
+  margin-top: 8px;
+  color: var(--text-muted);
+}
+
+.mode-text { color: var(--text); }
+
+.mode-line b {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Номер входа выделяем, чтобы строки легко читались сверху вниз */
+.mode-in {
+  color: var(--text) !important;
+  display: inline-block;
+  min-width: 34px;
+}
+
+
+.summary-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 24px;
+  text-align: center;
+}
+
+.summary-value {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.summary-label {
+  color: var(--text-muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.port-block {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.port-header {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--bg-elevated-2);
+  border: none;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.port-header:hover {
+  background: #2a2f38;
+}
+
+.port-header:hover .port-toggle {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Заметная кнопка-стрелка: по ней сразу видно, что порт сворачивается */
+.port-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.port-count {
+  margin-left: auto;
+}
+
+/* Совпадения адресов на шине. Пока их нет — обычная приглушённая плашка,
+   как скорость и чётность: это такая же характеристика порта. Появились —
+   становится красной и кликабельной */
+.port-dups {
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.port-dups.has-dups {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: rgba(229, 83, 75, 0.12);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.port-dups.has-dups:hover {
+  background: rgba(229, 83, 75, 0.22);
+}
+
+.port-block.collapsed .port-body {
+  display: none;
+}
+
+.port-block.collapsed .port-header {
+  border-bottom: none;
+}
+
+.port-path {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.port-meta {
+  color: var(--text-muted);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 10px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+tr:last-child td { border-bottom: none; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-on {
+  background: rgba(63, 185, 80, 0.15);
+  color: #7ee08c;
+}
+
+.badge-off {
+  background: rgba(154, 161, 172, 0.15);
+  color: var(--text-muted);
+}
+
+.badge-warn {
+  background: rgba(230, 165, 40, 0.15);
+  color: #e6a528;
+}
+
+/* Кнопка-ссылка на страницу модели ведёт себя как остальные значки в колонке */
+a.gear-btn {
+  text-decoration: none;
+}
+
+/* Шестерёнка настроек — только у устройств Wiren Board. Пока заготовка. */
+.gear-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.gear-btn:hover {
+  background: var(--bg-elevated-2);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Две кнопки в колонке «Настройка» идут рядом */
+.gear-btn + .gear-btn {
+  margin-left: 6px;
+}
+
+.room-icon {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+/* Кнопка комнат — свой цвет, чтобы не путать со сменой адреса */
+.room-btn:hover {
+  border-color: #8b6dd1;
+  color: #b9a3ea;
+}
+
+/* Комната назначена — иконка горит оранжевым. По таблице сразу видно,
+   что уже разложено по комнатам, а что ещё нет */
+.room-btn.room-assigned {
+  color: #ffa94d;
+  border-color: rgba(255, 169, 77, 0.5);
+  background: rgba(255, 169, 77, 0.1);
+}
+
+.room-btn.room-assigned:hover {
+  color: #ffb968;
+  border-color: #ffa94d;
+  background: rgba(255, 169, 77, 0.18);
+}
+
+/* Когда в окне показан только один раздел, верхняя линия не нужна */
+.modal-section.section-alone {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Шлюз кондиционера: вместо режимов входов — какой кондиционер он
+   обслуживает. Определяется по коду в модели шлюза (HR → Haier) */
+.ac-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ac-brand-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ac-brand-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ac-link { color: #8fb4ff; }
+.ac-link:hover { text-decoration: underline; }
+
+/* Модель шлюза неизвестного производителя: показать не тот бренд
+   в инвентаризации хуже, чем честно сказать, что не определили */
+.ac-unknown {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* Категория над моделью: «Реле» мелким серым, под ним WB-MR6C.
+   Раньше слово «Реле» стояло в колонке «Имя» — но это не имя,
+   а род устройства, и место ему рядом с моделью */
+.dev-kind {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.dev-model {
+  margin-top: 1px;
+  font-weight: 600;
+}
+
+/* Фото модели в колонке «Имя». Колонка широкая: место под неё взято
+   у «Типа», где его было в избытке — теперь тип стоит вплотную к Slave ID */
+.dev-name-cell {
+  width: 170px;
+  text-align: center;
+}
+
+.dev-photo {
+  display: block;
+  max-height: 170px;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+/* Тип и Slave ID — узкими колонками рядом: в них короткие значения,
+   а всё свободное место нужнее колонке «Входы» */
+.devices-table th:nth-child(2) { width: 130px; }
+.devices-table th:nth-child(3) { width: 90px; }
+.devices-table th:nth-child(4) { width: 80px; }
+
+/* «Входы» не растягиваются на всё свободное место: иначе «Выходы»
+   уезжают далеко вправо, и IN с OUT приходится сопоставлять через
+   полэкрана, хотя смотрят на них вместе */
+.devices-table th:nth-child(5) { width: 300px; }
+.devices-table th:nth-child(6) { width: 96px; }
+
+/* Между этими двумя колонками отступ меньше обычного — они читаются парой.
+   Тот же отступ и у подписей: иначе «ВЫХОДЫ» стоит на 10 пикселей правее
+   своего же столбика OUT1…OUTn */
+.devices-table td:nth-child(5),
+.devices-table th:nth-child(5) { padding-right: 6px; }
+.devices-table td:nth-child(6),
+.devices-table th:nth-child(6) { padding-left: 6px; }
+
+/* Всё, кроме входов и выходов, — по середине строки.
+   Высоту строке задаёт фотография устройства, и прижатые к её верху
+   Slave ID, число каналов, статус и значки висели над пустотой.
+   Входы с выходами остаются наверху: их читают парой, IN1 против OUT1,
+   а по центру они разъезжаются — под входами у реле есть ещё строка
+   «При включении», и блок получается выше соседнего */
+.devices-table tbody td:nth-child(1),
+.devices-table tbody td:nth-child(2),
+.devices-table tbody td:nth-child(3),
+.devices-table tbody td:nth-child(4),
+.devices-table tbody td:nth-child(7),
+.devices-table tbody td:nth-child(8) {
+  vertical-align: middle;
+}
+
+/* Адрес и кнопка его смены — столбиком по центру друг друга: у плашки
+   свои поля, и по левому краю она выпирала левее самих цифр */
+.dev-id-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.dev-id {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+/* Число каналов — в такой же рамке, как значки в колонке «Настройка»:
+   в строке это тоже отдельная величина, а не часть текста */
+.dev-channels {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+/* Тем же значком-плашкой, что и статус «включено», только синей и с обводкой:
+   приём в строке уже есть, а обводка отличает кнопку от статуса, который
+   ничего не делает по нажатию */
+.id-change {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 10px;
+  border: 1px solid rgba(79, 140, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(79, 140, 255, 0.15);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8fb4ff;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.id-change:hover {
+  background: rgba(79, 140, 255, 0.28);
+  border-color: var(--accent);
+  color: #cfe0ff;
+}
+
+/* «Обновить прошивку» — та же плашка, что «сменить», но янтарная: действие
+   стоит рядом с ним и по виду должно читаться как родственное, а по цвету —
+   как более серьёзное. Перешивка железа необратима, в отличие от адреса */
+.id-update {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 10px;
+  border: 1px solid rgba(224, 160, 62, 0.45);
+  border-radius: 999px;
+  background: rgba(224, 160, 62, 0.15);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e0a03e;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.id-update:hover {
+  background: rgba(224, 160, 62, 0.3);
+  border-color: #e0a03e;
+  color: #ffd79a;
+}
+
+/* Что именно прошиваем — таблицей, а не строкой текста: перед необратимым
+   действием каждый факт должен стоять отдельно и читаться с одного взгляда */
+.fw-facts {
+  margin-bottom: 4px;
+}
+
+.fw-warn {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--danger);
+}
+
+/* Строка текущего шага над экраном вывода: пока прошивка идёт, по ней
+   видно, на чём именно стоим */
+.fw-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.fw-progress::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: fw-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes fw-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+/* Экран вывода команды. Высота ограничена и прокручивается сама: вывод
+   прошивки — это сотни строк, и без рамки окно растянулось бы на экран.
+   Перенос по словам выключен — колонки прогресса должны стоять ровно */
+.run-console {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  max-height: 260px;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  white-space: pre;
+}
+
+.devices-table .badge {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 10px;
+}
+
+/* Колонка настройки: значки должны стоять в один ряд, иначе они
+   переносятся и строка растёт на ровном месте. Их осталось два —
+   смена адреса переехала под сам адрес, — поэтому колонка уже */
+.devices-table th:nth-child(8) { width: 96px; }
+
+.devices-table td:nth-child(8) {
+  white-space: nowrap;
+}
+
+/* Колонка выходов: OUT1…OUTn с кружком состояния, по строке на выход.
+   Строки выровнены с колонкой входов слева — у реле IN1 и OUT1 обычно
+   связаны, и смотреть на них удобно рядом */
+.out-col { width: 124px; }
+
+.out-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.out-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 21px;
+}
+
+/* Ровно те же размеры и цвет, что у .mode-in слева: IN1 и OUT1 стоят
+   рядом и при малейшем расхождении это бросается в глаза */
+.out-name {
+  display: inline-block;
+  min-width: 34px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.out-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+/* Зелёный — включено, серый — выключено. Пустой контур — состояние
+   неизвестно: брокер не ответил, и врать зелёным или серым нельзя */
+.out-on {
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.18);
+}
+
+.out-off { background: #4a505a; }
+
+.out-unknown {
+  background: none;
+  border: 1px solid var(--border);
+}
+
+/* Яркость канала диммера. Ширина фиксированная, чтобы строки OUT1…OUT4
+   не съезжали, когда «7%» сменяется на «100%» */
+.phase-val {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.phase-u,
+.phase-i { min-width: 56px; }
+
+.phase-angle {
+  color: var(--text-muted);
+  min-width: 34px;
+}
+
+.phase-angle:not(:empty)::before { content: '∠ '; }
+
+.out-pct {
+  min-width: 34px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* Отметка о живом состоянии над таблицами устройств */
+.live-state {
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.live-state.live-on::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.18);
+}
+
+/* Таблица устройств: каждая строка — отдельная плитка.
+   Строки здесь высокие (у реле шесть режимов входов в одной ячейке),
+   и сплошной список читается как простыня — глазу не за что зацепиться,
+   где кончается одно устройство и начинается следующее. Разделительные
+   линии эту работу делают плохо, а зазор и скругление — хорошо. */
+.devices-table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+.devices-table thead th {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+.devices-table tbody td {
+  background: var(--bg-elevated-2);
+  border-bottom: none;
+  /* По умолчанию от верха — так стоят «Входы» и «Выходы»: они разной
+     высоты, и по центру IN1 с OUT1 оказывались на разных уровнях.
+     Остальные колонки центрируются, см. правило выше */
+  vertical-align: top;
+}
+
+/* Счётчик: фазы слева и справа одной высоты, ровняем по центру строки */
+.devices-table tbody tr.is-meter td {
+  vertical-align: middle;
+}
+
+/* Скругление у крайних ячеек — так плитку образует вся строка целиком */
+.devices-table tbody td:first-child {
+  border-radius: 10px 0 0 10px;
+  padding-left: 18px;
+}
+
+.devices-table tbody td:last-child {
+  border-radius: 0 10px 10px 0;
+  padding-right: 18px;
+}
+
+/* Подсветка строки под курсором: видно, какое устройство сейчас под рукой,
+   когда тянешься к шестерёнке в конце длинной строки */
+.devices-table tbody tr:hover td {
+  background: #262b33;
+}
+
+/* Строка с занятым дважды адресом. Подсветка постоянная: это ошибка
+   конфигурации, и видно её должно быть без нажатий */
+tr.row-dup td {
+  background: rgba(229, 83, 75, 0.10);
+}
+
+.devices-table tbody tr.row-dup:hover td {
+  background: rgba(229, 83, 75, 0.18);
+}
+
+/* Вспышка по клику на счётчике: подсветка уже есть, но на длинной шине
+   нужно ещё понять, к какой именно строке тебя привело */
+tr.dup-flash td {
+  animation: dup-flash 1.2s ease-out 2;
+}
+
+@keyframes dup-flash {
+  0%, 100% { background: rgba(229, 83, 75, 0.10); }
+  50% { background: rgba(229, 83, 75, 0.45); }
+}
+
+.dev-id-clash {
+  margin-left: 5px;
+  color: var(--danger);
+  font-size: 13px;
+  cursor: help;
+}
+
+/* Счётчик совпадений в сводке — близнец плашки на шине: ноль выглядит
+   как остальные карточки, ненулевой зовёт нажать */
+.summary-dups.has-dups {
+  border-color: var(--danger);
+  background: rgba(229, 83, 75, 0.12);
+  cursor: pointer;
+}
+
+.summary-dups.has-dups .summary-value {
+  color: var(--danger);
+}
+
+.summary-dups.has-dups:hover {
+  background: rgba(229, 83, 75, 0.2);
+}
+
+tr.row-unconfigured td {
+  color: var(--text-muted);
+}
+
+tr.row-unconfigured td:first-child {
+  font-style: italic;
+}
+
+.no-devices {
+  padding: 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Кнопка с иконкой слева: иконка и подпись на одной базовой линии */
+.btn-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-with-icon .mdi {
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* Файлы конфигурации идут сразу за карточкой подключения, и без отступа
+   полоса наезжала на сообщение «Подключено…» */
+#files-section {
+  margin-top: 14px;
+}
+
+/* Полоса состояния подключения: адрес и брокер — две равные плитки.
+   На узком экране складываются в столбик */
+.conn-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* В полосе плитки уже разделены сеткой — собственный отступ строке
+   брокера здесь не нужен */
+.conn-strip .broker-row {
+  margin-top: 0;
+}
+
+.conn-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated-2);
+}
+
+.conn-tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(79, 140, 255, 0.14);
+  color: var(--accent);
+  font-size: 19px;
+}
+
+.conn-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+/* Подпись объясняет, что это за число: без неё «100.64.0.1» — просто
+   строка, в которой не видно ни смысла, ни того, что на неё можно нажать */
+.conn-tile-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.conn-tile-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conn-tile-value:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+/* Стрелка «откроется в новой вкладке» — служебная, поэтому мельче
+   и бледнее самого адреса */
+.conn-tile-value .mdi {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+/* Экспорт и импорт стоят рядом и различаются одним словом — цвет иконки
+   даёт разглядеть нужную кнопку, не вчитываясь. Синий уходит наружу,
+   зелёный приходит внутрь */
+#rooms-export .mdi {
+  color: var(--accent);
+}
+
+#rooms-import .mdi {
+  color: var(--wb-green);
+}
+
+/* --- Инструмент «Tailscale» --- */
+
+.ts-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.ts-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ts-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.ts-site select {
+  width: 280px;
+}
+
+.ts-row .ts-num input {
+  width: 74px;
+}
+
+.ts-row .ts-wide input {
+  width: 300px;
+}
+
+/* Галка «раздать подсеть» — обычная строка, не подпись над полем */
+.ts-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 13px !important;
+  color: var(--text) !important;
+  padding-bottom: 6px;
+}
+
+.ts-routes-row {
+  margin-top: 14px;
+}
+
+.ts-subnet input {
+  width: 150px;
+}
+
+.ts-subnet input:disabled {
+  opacity: 0.5;
+}
+
+/* Настройки headscale свёрнуты, когда заполнены: нужны один раз */
+.ts-settings {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.ts-settings summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.ts-settings[open] summary {
+  margin-bottom: 10px;
+}
+
+.ts-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.ts-hint:empty {
+  display: none;
+}
+
+/* Состояние на контроллере: цвет говорит о результате, текст — подробности */
+.ts-status {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ts-status-ok {
+  border-color: rgba(63, 185, 80, 0.5);
+  color: var(--success);
+}
+
+.ts-status-warn {
+  border-color: rgba(212, 160, 23, 0.5);
+  color: #d4a017;
+}
+
+.ts-status-bad {
+  border-color: rgba(229, 83, 75, 0.5);
+  color: var(--danger);
+}
+
+.ts-panel .cmd-actions-row {
+  margin-top: 12px;
+}
+
+/* Значок Tailscale на плитке объекта: на контроллере стоит клиент,
+   рядом адрес в tailnet. Зелёный — тот же, что у живого подключения */
+.site-ts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 11px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: var(--success);
+}
+
+.site-ts .mdi {
+  font-size: 14px;
+}
+
+/* =====================================================================
+   HA Studio: дополнения к общему style.css.
+   Всё выше — копия WB Studio без изменений (кроме цвета --wb-green),
+   чтобы правки стиля переносились между проектами копированием файла.
+   Ниже — только то, чего в WB Studio нет.
+   ===================================================================== */
+
+/* Шапка без логотипа: разделительной черты слева не нужно */
+.app-name-solo {
+  padding-left: 0;
+  border-left: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-ha-icon {
+  color: var(--wb-green);
+  font-size: 26px;
+}
+
+/* Паспорт экземпляра: подписи и значения сеткой, как таблица без рамок */
+.passport-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 24px;
+  margin: 4px 0 14px;
+}
+
+.passport-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.passport-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.passport-value {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.passport-value-mono {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-weight: 500;
+}
+
+/* Аддоны — плашками в строку: название, версия, состояние точкой */
+.passport-addons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.addon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 12px;
+}
+
+.addon-chip .session-dot { margin: 0; }
+
+.addon-chip-version {
+  color: var(--text-muted);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 11px;
+}
+
+.addon-chip-stopped { opacity: 0.6; }
+
+/* Группы файлов: заголовок группы и под ним таблица */
+.files-group { margin-top: 14px; }
+
+.files-group-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.file-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.file-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.file-table tr:last-child td { border-bottom: none; }
+
+.file-table .file-path { font-size: 12.5px; }
+
+.file-table .file-cell-size,
+.file-table .file-cell-date {
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-size: 12px;
+  text-align: right;
+}
+
+.file-table .file-cell-actions {
+  white-space: nowrap;
+  text-align: right;
+  width: 1%;
+}
+
+.file-table .file-cell-actions .btn { margin-left: 6px; }
+
+.file-table .file-missing td { color: var(--text-muted); }
+
+.file-table .file-missing .file-path { text-decoration: line-through; opacity: 0.7; }
+
+.file-include-key {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-left: 8px;
+}
+
+.file-masked {
+  margin-left: 8px;
+  font-size: 11px;
+  color: #e6a528;
+}
+
+/* Окно просмотра файла — шире обычного, текст не переносится */
+.modal-wide { max-width: 1100px; }
+
+.file-view {
+  max-height: 70vh;
+  font-size: 12.5px;
+}
+
+/* Сущности: фильтр и переключатель над подвкладками */
+.entities-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.entities-filter {
+  flex: 1;
+  max-width: 480px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.entities-filter:focus { outline: none; border-color: var(--accent); }
+
+.entities-check { font-size: 13px; color: var(--text-muted); }
+
+/* Таблица сущностей HA: колонки под свои данные, не под WB */
+.ha-ent-table { width: 100%; border-collapse: collapse; }
+
+.ha-ent-table th:nth-child(1) { width: 30px; }
+.ha-ent-table th:nth-child(2) { width: 300px; }
+.ha-ent-table th:nth-child(3) { width: 240px; }
+.ha-ent-table th:nth-child(4) { width: 200px; }
+.ha-ent-table th:nth-child(5) { width: 160px; }
+.ha-ent-table th:nth-child(6) { width: 140px; }
+.ha-ent-table th:nth-child(7) { width: 110px; }
+
+.ha-ent-table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.ha-ent-table td { border-bottom: 1px solid var(--border); font-size: 13px; }
+
+.ha-ent-table tr:last-child td { border-bottom: none; }
+
+.ha-ent-id {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ha-ent-icon { color: var(--text-muted); font-size: 18px; }
+
+.ha-ent-sub {
+  display: block;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.ha-ent-disabled td { opacity: 0.5; }
+
+.ha-ent-inherited { color: var(--text-muted); }
+
+.entities-empty {
+  padding: 24px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.addon-chip-stopped .session-dot {
+  background: var(--text-muted);
+  box-shadow: none;
+}
+
+.cid-value {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: var(--text-muted);
+}
+
+/* Подвкладки производных доменов (автоматизации, скрипты, помощники) —
+   приглушённые: это сущности, созданные в HA, а не пришедшие с объекта.
+   Перед ними разделитель */
+.subtab-sep {
+  display: inline-block;
+  width: 1px;
+  height: 22px;
+  margin: 0 8px;
+  background: var(--border);
+  vertical-align: middle;
+  align-self: center;
+}
+
+.subtab-derived {
+  opacity: 0.55;
+  font-weight: 400;
+}
+
+.subtab-derived .subtab-icon { color: var(--text-muted); }
+
+.subtab-derived:hover,
+.subtab-derived.subtab-active { opacity: 0.85; }
+
+.subtab-derived.subtab-active .subtab-icon { color: var(--text-muted); }
+
+/* Кнопки над таблицей файлов и в окне снимков — в ряд */
+.files-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.files-actions a.btn { text-decoration: none; }
+
+/* =====================================================================
+   Net Scanner: дополнения к общему style.css.
+   Всё своё — здесь, в конце: остальной файл — копия HA Studio, и правки
+   общего стиля переносятся копированием файла целиком.
+   ===================================================================== */
+
+/* Поиск — единственное, что есть на странице: рамка панели внутри
+   карточки была бы рамкой в рамке */
+.net-scan-panel {
+  margin-bottom: 0;
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+/* Почему подсказок меньше, чем ждали: какая студия не нашлась */
+.net-studios:not(:empty) {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Видеосервер (Frigate, go2rtc) — бирюзовый: не путается ни с красной
+   камерой, ни с синими HA и UniFi */
+.scan-row.scan-video {
+  border-left-color: #2bb8a6;
+}
+
+/* «Что внутри» хоста — Frigate, go2rtc, аддоны HA — фирменным жёлтым,
+   перед остальными фактами: ради этого строку часто и читают */
+.net-app {
+  display: inline-block;
+  margin: 0 6px 2px 0;
+  padding: 0 7px;
+  border: 1px solid rgba(240, 160, 48, 0.45);
+  border-radius: 999px;
+  color: var(--wb-green);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+/* «Открыть :порт» слева от «Скопировать». Ширина одна на всех: у строки
+   без веб-интерфейса на этом месте пустышка, и «Скопировать» стоят
+   ровным столбцом, а не скачут */
+.scan-open {
+  flex-shrink: 0;
+  min-width: 118px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.scan-open-empty {
+  display: inline-block;
+}
+
+/* Плашка-ссылка (go2rtc → :1984) — как плашка, без подчёркивания */
+a.net-app {
+  text-decoration: none;
+}
+
+a.net-app:hover {
+  border-color: var(--wb-green);
+  background: rgba(240, 160, 48, 0.12);
+}
+
+/* ---------- Вкладки «Сканировать / Камеры» ---------- */
+
+.net-tab-count {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 11px;
+}
+
+/* ---------- Камеры ---------- */
+
+.net-cam-bar {
+  margin-bottom: 14px;
+}
+
+/* Логин — слева, добавление по адресу — справа: разные действия */
+.net-cam-gap {
+  flex: 1;
+}
+
+/* Плитки по ширине экрана: на мониторе 3–4 в ряд, кадр 16:9 */
+.net-cam-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 12px;
+}
+
+.net-cam {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.net-cam-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0c0d10;
+  cursor: pointer;
+}
+
+.net-cam-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Сообщение поверх кадра: «Загрузка…», «Неверный логин или пароль» */
+.net-cam-msg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  text-align: center;
+  background: rgba(12, 13, 16, 0.75);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.net-cam-info {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px 0;
+  font-size: 12px;
+}
+
+.net-cam-host {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.net-cam-model {
+  color: var(--text-muted);
+}
+
+/* Время — золотистым, сеть под ним — синим: раньше DNS стоял в строке времени и путался с ним */
+.net-cam-clock {
+  color: #e8b84a;
+  font-size: 0.85em;
+  padding: 0 0 4px;
+}
+
+.net-cam-net {
+  color: #4da3ff;
+  font-size: 0.85em;
+  padding: 0 0 6px;
+}
+
+.net-cam-warn {
+  color: #ff6b6b;
+  font-weight: 600;
+}
+
+.net-cam-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px 10px;
+}
+
+.net-cam-actions a.btn {
+  text-decoration: none;
+}
+
+/* ✕ — в углу кадра: в ряду кнопок ему не хватало места, и он уезжал
+   на отдельную строку */
+.net-cam {
+  position: relative;
+}
+
+.net-cam-vendor {
+  font-size: 12px;
+}
+
+.net-cam-login {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 10px 10px;
+}
+
+.net-cam-login input {
+  flex: 1 1 100px;
+  min-width: 0;
+}
+
+/* ---------- Живое видео ---------- */
+
+.net-live {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.net-live-box {
+  display: flex;
+  flex-direction: column;
+  width: min(1280px, 100%);
+  max-height: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.net-live-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+}
+
+.net-live-title {
+  font-weight: 700;
+}
+
+.net-live-streams {
+  display: flex;
+  gap: 6px;
+}
+
+.net-live-status {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ---------- Настройки камеры (шестерёнка) ----------
+   Классы cs-*: .net-set-* уже заняты вкладкой «Настройки» */
+
+.cs-box { width: min(720px, 100%); }
+
+.cs-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+.cs-status { flex: 1; margin-left: 8px; color: var(--text-muted); font-size: 12px; }
+
+.cs-body {
+  padding: 0 14px 14px;
+  overflow: auto;
+  max-height: calc(100vh - 150px);
+}
+
+.cs-card {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.cs-card:last-child { margin-bottom: 0; }
+.cs-card-title { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+
+/* Время: подпись — значение */
+.cs-kv { display: grid; grid-template-columns: 170px 1fr; gap: 4px 12px; font-size: 14px; }
+.cs-kv > :nth-child(odd) { color: var(--text-muted); }
+
+.cs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cs-actions input[type="text"] { width: 190px; }
+.cs-hint { margin: 8px 0 0; font-size: 12px; color: var(--text-muted); }
+
+/* Поток: одна строка на поток; основной крупнее, дополнительный мельче */
+.cs-streams { display: grid; grid-template-columns: 96px minmax(0, 1.4fr) minmax(0, 1fr) 76px 100px; gap: 8px 8px; align-items: center; }
+.cs-streams .cs-h { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cs-streams .cs-name { font-weight: 700; }
+.cs-body .cs-streams select, .cs-body .cs-streams input { min-width: 0; width: 100%; }
+.cs-streams input[type="number"] { padding: 9px 8px; }
+/* Основной и дополнительный поток — одним шрифтом (раньше дополнительный был мельче) */
+.cs-streams .cs-name { font-size: 15px; }
+.cs-stream-apply { display: flex; justify-content: flex-end; margin-top: 10px; }
+.cs-streams .cs-row { display: contents; }
+
+.cs-all summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.cs-all pre {
+  margin: 0 0 8px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--text-muted);
+}
+
+.net-live-video {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.net-live-video video-stream,
+.net-live-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Регистратор: заголовок группы, каналы под ним ---------- */
+
+.net-nvr {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius);
+}
+
+.net-nvr-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.net-nvr-head .mdi {
+  font-size: 18px;
+  color: var(--text-muted);
+}
+
+.net-nvr-title {
+  font-weight: 600;
+}
+
+.net-nvr-msg {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.net-nvr .net-cam-actions {
+  padding: 0;
+}
+
+/* Канал регистратора — отбивка слева, чтобы группа читалась как одна */
+.net-cam.net-cam-channel {
+  border-left: 3px solid rgba(229, 83, 75, 0.45);
+}
+
+/* Заголовок раздела сетки: «Регистраторы — 1», «Камеры без регистратора — 0» */
+.net-section {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.net-section:first-child {
+  margin-top: 0;
+}
+
+/* ---------- Группы на «Камерах»: раскрывающиеся карточки ---------- */
+
+/* Сетка теперь — столбик групп; плитки — внутри тела группы */
+#cam-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.net-group {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid #2f4bc4;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* Регистратор — красная отбивка, как полоса камеры в списке поиска */
+.net-group.net-group-nvr {
+  border-left-color: var(--danger);
+}
+
+.net-group-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s;
+}
+
+.net-group-head:hover,
+.net-group-head:focus-visible {
+  background: var(--bg-elevated-2);
+  outline: none;
+}
+
+.net-group-chevron {
+  font-size: 20px;
+  color: var(--text-muted);
+  transition: transform 0.15s;
+}
+
+.net-group-open .net-group-chevron {
+  transform: rotate(90deg);
+}
+
+.net-group-icon {
+  font-size: 18px;
+  color: var(--text-muted);
+}
+
+.net-group-title {
+  font-weight: 700;
+}
+
+.net-group-host {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* Счётчик — плашкой, его ищут глазами первым */
+.net-group-meta {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--bg-elevated-2);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.net-group-error {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.net-group-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.net-group-actions a.btn {
+  text-decoration: none;
+}
+
+/* Тело свёрнуто — плиток не видно, наблюдатель их и не опрашивает */
+.net-group-body {
+  display: none;
+  padding: 0 12px 12px;
+}
+
+.net-group-open .net-group-body {
+  display: grid;
+}
+
+/* «также канал 1 регистратора 192.168.1.50» под адресом камеры */
+.net-cam-also {
+  padding: 2px 10px 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.net-cam-also::before {
+  content: '↳ ';
+}
+
+/* ---- Вкладка «Настройки»: встроенные и свои программы ---- */
+.net-set-title {
+  margin: 14px 0 4px;
+  font-size: 14px;
+}
+
+.net-set-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.net-set-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.net-set-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.net-set-row input[type="color"],
+.net-set-form input[type="color"] {
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.net-set-dot {
+  width: 14px;
+  height: 14px;
+  margin: 0 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.net-set-name {
+  min-width: 230px;
+  font-weight: 700;
+}
+
+.net-set-ports {
+  min-width: 130px;
+  font-variant-numeric: tabular-nums;
+}
+
+.net-set-how {
+  flex: 1;
+  color: var(--text-muted);
+}
+
+.net-set-form {
+  margin-top: 10px;
+}
+
+.net-set-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.net-set-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.net-set-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.net-set-chip button {
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* Иконка перед названием вида: цвет — как у полосы строки */
+.scan-icon {
+  display: inline-block;
+  width: 22px;
+  font-size: 16px;
+  line-height: 1;
+  vertical-align: -3px;
+  color: var(--kind-color, var(--text-muted));
+}
+
+.scan-row.scan-ha { --kind-color: #5b7bff; }
+.scan-row.scan-unifi { --kind-color: #4dc4ff; }
+.scan-row.scan-proxmox { --kind-color: #e0a03e; }
+.scan-row.scan-router { --kind-color: #2fb5a0; border-left-color: #2fb5a0; }
+
+/* Вкладка «Заказчики»: узкая колонка — на всю ширину форма растянулась бы */
+.net-customers {
+  padding: 12px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.net-cust-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.net-cust-head h3 {
+  margin: 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.net-cust-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 350px; /* пять заказчиков без прокрутки */
+  overflow-y: auto;
+  color-scheme: dark;
+}
+
+.net-cust-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.net-cust-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  text-align: left;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.net-cust-item:hover { border-color: var(--wb-green); }
+
+.net-cust-active {
+  border-color: var(--wb-green);
+  border-left-color: var(--wb-green);
+  background: var(--bg-elevated-2);
+}
+
+/* Название — две трети строки, примечание жёлтым справа в оставшейся трети */
+.net-cust-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.net-cust-name {
+  flex: 2 1 0;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.net-cust-note {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: #e8c547;
+}
+
+.net-cust-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.net-cust-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.net-cust-edit label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.net-cust-edit input { width: 100%; }
+
+.net-cust-login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+
+.net-cust-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Заказчики: слева список и форма, справа адреса и доступы объекта */
+.net-cust-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 440px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .net-cust-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.net-cust-links {
+  padding: 12px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.net-link-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.net-link-row {
+  display: grid;
+  grid-template-columns: 200px minmax(240px, 3fr) minmax(80px, 1fr) minmax(100px, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.net-link-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Шрифт мельче общего: длинные адреса вроде https://ha.….netcraze.pro
+   иначе обрезаются */
+.net-link-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+/* Пустой адрес — кнопка есть, но не нажимается */
+.lk-open { text-decoration: none; white-space: nowrap; }
+.lk-open.lk-off { opacity: 0.35; pointer-events: none; }
+
+@media (max-width: 760px) {
+  .net-link-row { grid-template-columns: 1fr 1fr; }
+  .net-link-name, .net-link-row .lk-url { grid-column: 1 / -1; }
+}
+
+.lk-actions { display: flex; gap: 6px; align-items: center; }
+
+/* Сверка найденного с адресами заказчика после поиска */
+.net-sync {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--wb-green);
+  border-radius: 6px;
+}
+
+.net-sync-title { margin-bottom: 8px; font-weight: 600; }
+
+.net-sync-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.net-sync-actions { display: flex; gap: 8px; margin-top: 10px; }
+.net-sync-ok { font-size: 12px; color: var(--text-muted); }
+
+.net-sync-warn {
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #e8c547;
+  background: rgba(232, 197, 71, 0.08);
+  border-radius: 6px;
+}
+
+/* Плашка сверки: общий стиль label (колонка, по центру) ломал строку —
+   галочка оказывалась над текстом. Возвращаем «галочка и текст в ряд» */
+.net-sync .net-sync-row {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  color: inherit;
+}
+
+.net-sync .net-sync-row input { width: auto; flex: none; }
+
+/* Правая колонка вкладки «Заказчики»: адреса, диапазон, кнопка «Сохранить» */
+.net-cust-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.net-cust-hint { margin-top: 8px; font-size: 11px; color: var(--text-muted); }
+
+.net-cust-actions { align-items: center; }
+
+/* «● есть несохранённые изменения» / «✓ Сохранено» рядом с кнопкой */
+.net-save-state { font-size: 12px; color: var(--text-muted); }
+.net-save-state.is-dirty { color: #e8c547; }
+.net-save-state.is-saved { color: #5cb300; }
+
+/* Версия в шапке — справочная, не привлекает внимания */
+.app-version {
+  align-self: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Выпадающие списки в тон полям ввода: по умолчанию браузер рисует белый
+   узкий список. Стрелка — своя, системную отключаем */
+.sites-card select,
+.cs-body select,
+.net-upd-row select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 200px;
+  padding: 9px 34px 9px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239aa1ac' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.sites-card select:hover,
+.cs-body select:hover,
+.net-upd-row select:hover,
+.sites-card select:focus,
+.cs-body select:focus,
+.net-upd-row select:focus { border-color: var(--accent); }
+.sites-card select option,
+.cs-body select option,
+.net-upd-row select option { background: var(--bg-elevated); color: var(--text); }
+
+/* Чьи логин и пароль у камер: на вкладке «Камеры» их не вводят, только видно заказчика */
+.net-cam-owner {
+  align-self: center;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--wb-green);
+  border-radius: 6px;
+}
+
+.net-cam-owner-label {
+  margin-right: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+/* Считывание настроек роутера Keenetic (карточка «Адреса и доступы») */
+.net-router-read { margin-top: 10px; font-size: 13px; }
+.net-router-read-status { color: var(--text-muted, #9aa3b2); }
+.net-router-read pre {
+  max-height: 360px; overflow: auto; margin: 8px 0 0; padding: 10px;
+  background: rgba(0, 0, 0, 0.25); border-radius: 6px; font-size: 12px; white-space: pre-wrap;
+}
+
+/* Шире: в строке адресов теперь «Открыть» и шестерёнка, на узком окне им тесно */
+.lk-gear, .lk-gear-slot { width: 34px; flex: none; }
+.lk-gear { padding-left: 0; padding-right: 0; font-size: 15px; }
+.net-router-read {
+  margin-top: 12px; padding: 14px 16px; background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.net-router-read-title { font-weight: 600; margin-bottom: 10px; }
+.net-router-read-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.net-router-read-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+.net-router-read-form input { width: 180px; }
+/* Логин и пароль в окне настроек — с кнопкой «скопировать» справа от поля */
+.dev-copy-wrap { display: flex; align-items: center; gap: 6px; }
+.dev-copy { width: 34px; padding-left: 0; padding-right: 0; flex: none; }
+.dev-copy .mdi { color: var(--text-muted); font-size: 16px; }
+.net-router-read-hint { margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+.net-router-read-status { margin-top: 8px; }
+
+/* В строках адресов только адрес и «Открыть» (слово пользователя: логины и пароли здесь не нужны).
+   Поля остаются скрытыми в странице, чтобы ранее сохранённые значения не пропали при «Сохранить» */
+.net-link-row { grid-template-columns: 200px minmax(0, 1fr) auto; }
+.net-link-row .lk-user, .net-link-row .lk-pass { display: none; }
+
+/* Порты в строке находки и окно «Данные устройства» */
+.net-ports-btn {
+  margin-left: 8px; padding: 1px 9px; font-size: 12px; cursor: pointer;
+  color: var(--accent); background: transparent; border: 1px solid var(--border); border-radius: 999px;
+}
+.net-ports-btn:hover { border-color: var(--accent); }
+.dev-modal { max-width: 560px; }
+.dev-title { margin: 18px 0 8px; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.dev-title:first-child { margin-top: 0; }
+.dev-row { display: flex; gap: 14px; padding: 5px 0; font-size: 13px; }
+.dev-k { width: 120px; flex: none; color: var(--text-muted); }
+.dev-v { word-break: break-word; }
+.dev-muted { color: var(--text-muted); font-size: 12px; }
+/* Порты сгруппированы по виду: название, пояснение и ряд плашек с номерами */
+.dev-group { padding: 8px 0 4px; font-size: 13px; }
+.dev-group-name { font-weight: 600; margin-bottom: 2px; }
+.dev-port-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.dev-port-n { flex: none; min-width: 58px; text-align: center; padding: 3px 8px; height: fit-content;
+  font-family: monospace; background: rgba(255, 255, 255, 0.07); border-radius: 6px; }
+
+/* Порты — отдельный столбец фиксированной ширины: кнопка стоит ровно в любой строке,
+   какой бы длины ни были имя и производитель */
+.scan-ports { flex: none; width: 92px; }
+.net-ports-btn { margin-left: 0; white-space: nowrap; }
+.dev-tags { line-height: 1.9; }
+a.dev-port-link { color: var(--accent); text-decoration: none; border: 1px solid transparent; }
+a.dev-port-link:hover { border-color: var(--accent); }
+
+/* Значок вкладки «Сеть» — фирменным оранжевым и когда вкладка не выбрана (слово пользователя: серенький — убогий).
+   На выбранной вкладке фон оранжевый, значок остаётся цветом текста — иначе он слился бы с фоном */
+.area-tab[data-area="scan"]:not(.area-active) .mdi { color: var(--wb-green); }
+
+/* Машина Proxmox в списке поиска — золотисто-жёлтая (хозяин-сервер Proxmox — оранжево-золотой #e0a03e) */
+.scan-pve-fact { color: #f2c94c; font-weight: 600; }
+/* Имя машины после золотистого «Proxmox: контейнер» — другим цветом (светло-голубым), чтобы читалось отдельно */
+.scan-pve-name { color: #7fd1f0; font-weight: 600; }
+.scan-row.scan-pve-guest { --kind-color: #f2c94c; border-left-color: #f2c94c; }
+
+/* ---- Вкладка «Proxmox»: во всю ширину, крупные цифры, пояснения словами ---- */
+.net-pve-bar { align-items: center; gap: 14px; margin-bottom: 16px; }
+.net-pve-status { color: var(--text-muted); font-size: 14px; }
+#pve-body { --pve: #3aa6c9; }
+.pve-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+.pve-card { background: var(--bg-elevated-2); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+.pve-card-wide { margin-bottom: 8px; }
+.pve-card h4 { margin: 0 0 8px; font-size: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.pve-card h4 .mdi { color: var(--pve); font-size: 22px; }
+.pve-sub { color: var(--text-muted); font-size: 14px; font-weight: 400; }
+.pve-title { margin: 28px 0 12px; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+.pve-title .mdi { color: var(--pve); font-size: 24px; }
+.pve-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-top: 12px; }
+.pve-label { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+.pve-meter { display: flex; align-items: center; gap: 12px; margin: 10px 0 12px; }
+.pve-track { flex: 1; height: 14px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+.pve-fill { height: 100%; border-radius: 999px; background: var(--pve); }
+.pve-pct { width: 46px; text-align: right; font-size: 17px; font-weight: 700; }
+.pve-warn .pve-fill { background: #f0a030; }
+.pve-crit .pve-fill { background: #e5534b; }
+.pve-crit .pve-pct { color: #e5534b; }
+.pve-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 6px; }
+.pve-num { display: flex; align-items: center; gap: 10px; }
+.pve-num > .mdi { font-size: 26px; color: var(--text-muted); }
+.pve-num > .mdi.pve-free { color: #4caf7d; }
+.pve-num-text { display: flex; flex-direction: column; gap: 2px; }
+.pve-num-text b { font-size: 22px; font-weight: 700; line-height: 1.15; }
+.pve-num-text span { font-size: 13px; color: var(--text-muted); }
+.pve-free { color: #4caf7d; }
+.pve-crit .pve-free { color: #e5534b; }
+.pve-note { margin-top: 6px; font-size: 14px; color: var(--text-muted); line-height: 1.45; }
+.pve-what { font-size: 15px; margin-bottom: 4px; }
+.pve-disk-name { font-size: 18px; font-weight: 700; margin: 8px 0 2px; }
+.pve-role { font-size: 15px; font-weight: 700; }
+.pve-role-hint { font-size: 13px; color: var(--text-muted); }
+.pve-role-sys { color: var(--accent); }
+.pve-role-add { color: #a78bfa; }
+.pve-role-ext { color: #f0a030; }
+.pve-role-tag { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.pve-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+.pve-badge-ok { color: #4caf7d; border-color: #4caf7d; }
+.pve-good { color: #4caf7d; }
+.pve-bad { color: #e5534b; }
+.pve-alert { margin-top: 12px; padding: 9px 12px; border-radius: 10px; font-size: 14px; color: #ff8b84; background: rgba(229, 83, 75, 0.12); border: 1px solid rgba(229, 83, 75, 0.45); }
+.pve-table-wrap { overflow-x: auto; }
+.pve-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.pve-table th, .pve-table td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.pve-table th { color: var(--text-muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+/* Колонка «Хранилище (физический диск)» — мельче и без жирного, чтобы не перебивала остальные */
+.pve-where { font-size: 13px; font-weight: 400; line-height: 1.5; }
+.pve-where b { font-weight: 400; }
+.pve-where .pve-role-tag { font-size: 11px; font-weight: 400; padding: 1px 8px; margin-left: 4px; }
+.pve-ip { font-variant-numeric: tabular-nums; }
+.pve-id { color: var(--text-muted); }
+.pve-off td { color: var(--text-muted); }
+.pve-on { color: #4caf7d; font-weight: 700; }
+
+/* ---- Поле пароля с глазком: внутри поля справа, размер строки не меняется ---- */
+.pass-wrap { position: relative; display: block; }
+.pass-wrap input { width: 100%; padding-right: 44px; box-sizing: border-box; }
+.pass-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: none; background: none; color: var(--text-muted); font-size: 20px; cursor: pointer; border-radius: 8px; }
+.pass-eye:hover { color: var(--text); background: var(--bg-elevated-2); }
+.pass-eye.on { color: var(--accent); }
+
+/* Внешний адрес роутера хранится в скрытом поле строки «Роутер», а правится в панели шестерёнки */
+.lk-url-ext { display: none; }
+.net-router-addr { margin-bottom: 10px; }
+.net-router-addr-field input { width: 230px; }
+
+/* Открыта панель роутера: слово «Роутер», рамка строки, шестерёнка и сама панель — в оранжевом */
+.net-link-row-on { padding: 6px 8px; margin: -6px -8px; border: 1px solid var(--accent); border-radius: var(--radius); background: rgba(240, 160, 48, 0.07); }
+.net-link-row-on .net-link-name { color: var(--wb-green); font-weight: 700; }
+.net-link-row-on .net-link-name .mdi { color: var(--wb-green); }
+/* Шестерёнка с записанным логином или паролем — жёлтая */
+.lk-gear.lk-gear-filled { color: #f5b82e; border-color: rgba(245, 184, 46, 0.55); }
+.lk-gear-on { background: var(--wb-green); border-color: var(--wb-green); color: #1a1d24; }
+.net-router-read { border-color: var(--wb-green); }
+
+/* Окно настроек устройства (шестерёнка): тело окна — не карточка с рамкой */
+.router-modal { max-width: 660px; }
+.modal-body.net-router-read { margin: 0; padding: 20px; border: 0; background: none; border-radius: 0; }
+.router-modal .modal-head h3 .mdi { color: var(--wb-green); margin-right: 4px; }
+.router-modal .modal-foot { align-items: center; padding-top: 14px; }
+.router-modal .net-save-state { margin-right: auto; }
+
+/* Окно устройства: адреса — столбцом, один под другим: значок и название, поле, «Открыть» */
+.dev-addr-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.dev-addr-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.dev-addr-name, .dev-field-name { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-muted); }
+.dev-addr-name .mdi, .dev-field-name .mdi { color: var(--wb-green); font-size: 16px; }
+.dev-addr-row input { width: 100%; min-width: 0; }
+.router-modal a.btn { text-decoration: none; white-space: nowrap; }
+
+/* Логин и пароль — синим; адреса от них отделены заметным отступом */
+.dev-addr-rows { margin-bottom: 28px; }
+.dev-field-name, .dev-field-name .mdi { color: #4f8cff; }
+.router-modal .net-router-read-form label { color: #4f8cff; }
+
+/* Сохранённые файлы роутера */
+.net-router-files { margin-top: 14px; }
+.net-router-files summary { cursor: pointer; color: var(--text); }
+.net-router-files summary .mdi { color: var(--wb-green); }
+.net-router-files-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.net-file { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; }
+.net-file > .mdi { font-size: 18px; color: var(--text-muted); }
+.net-file-startup { border-color: var(--wb-green); }
+.net-file-startup > .mdi { color: var(--wb-green); }
+.net-file-text { flex: 1; min-width: 0; }
+.net-file-name { color: var(--text); word-break: break-all; }
+.net-file-meta { margin-top: 2px; }
+
+/* Оба адреса — одним шрифтом: название и поле заданы явно, а не унаследованы от разных мест */
+.dev-addr-text { font-size: 13px; font-weight: 400; color: var(--text-muted); font-family: inherit; }
+.dev-addr-row input { font-family: inherit; font-size: 14px; font-weight: 400; line-height: 1.4; padding: 8px 10px; }
+
+/* Кнопки «Удалить» — всегда красные (правило пользователя): в окне настроек строки,
+   у заказчика, у программы. У камер кнопки «✕ Убрать из списка» нет вообще (слово пользователя).
+   В строке адресов своей кнопки нет — только в шестерёнке */
+.btn-danger { background: rgba(229, 83, 75, 0.12); color: var(--danger); border-color: var(--danger); }
+#dev-delete { margin-right: auto; }
+#dev-add { margin-right: 8px; } /* слева в подвале окна, перед красной «Удалить» */
+
+/* Потоки камеры на плитке — фиолетовым, над кнопками (слово пользователя) */
+.net-cam-streams { color: #b47cff; padding: 0 0 6px; }
+/* На плитке оба потока одним шрифтом — разный размер выглядел случайным */
+.net-cam-streams .cs-line-main, .net-cam-streams .cs-line-sub { font-size: 0.9em; }
+.net-cam-streams b { margin-right: 4px; }
+/* В окне настроек подпись «Дополнительный» не помещалась в колонку */
+.cs-streams { grid-template-columns: 124px minmax(0, 1.4fr) minmax(0, 1fr) 76px 100px; }
+
+/* Индикация обмена с камерой в окне настроек: идёт — серый, принято — зелёный, ошибка — красный */
+.cs-status.busy { color: var(--accent); }
+.cs-status.ok { color: #5ec27a; font-weight: 600; }
+.cs-status.err { color: #ff6b6b; font-weight: 600; }
+.cs-body.cs-busy { opacity: 0.55; pointer-events: none; }
+.cs-status.warn { color: #f0a030; font-weight: 600; }
+.btn.cs-saved { background: rgba(94, 194, 122, 0.15); color: #5ec27a; border: 1px solid #5ec27a; }
+
+/* Период обновления NTP в окне шестерёнки: узкое числовое поле с подписью «мин» */
+.cs-period { width: 84px; }
+.cs-unit { color: var(--text-muted); font-size: 12px; }
+
+/* Вкладка «Сеть» окна камеры: поля в одну строку, переносятся на узком окне */
+.cs-net-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.cs-net-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+.cs-net-form input { width: 150px; }
+
+/* Подвкладки «Настройки»: Программы и порты | Обновление */
+.net-subtabs { display: flex; gap: 8px; margin-bottom: 14px; }
+
+/* Обновление: строка — название, ссылка на файл с «Скопировать», страница производителя с «Открыть» и «Удалить» */
+.net-upd-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.net-upd-row { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.net-upd-row .upd-name { font-weight: 600; }
+.upd-line { display: flex; gap: 8px; align-items: center; }
+.upd-line input { flex: 1; min-width: 0; }
+/* Команды SSH под ссылкой (только Cloud Key); display:flex у .upd-line перебивает атрибут hidden — гасим явно */
+.upd-cmds[hidden] { display: none; }
+.upd-cmds-label { color: var(--text-muted, #8b93a7); font-size: 13px; }
+.upd-url { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.net-upd-row a.btn { text-decoration: none; white-space: nowrap; }
+.net-upd-state { font-size: 12px; color: var(--text-muted); margin-left: 10px; }
+.net-upd-state.ok { color: var(--wb-green); }
+.net-upd-state.err { color: #e5534b; }
+
+/* Подвкладки «Настроек» — заметные, но не громоздкие (17 px было слишком — уменьшено на ~15%) */
+.net-subtabs { gap: 10px; margin-bottom: 18px; }
+.net-subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.net-subtab .mdi { font-size: 18px; }
+/* Иконки подвкладок — своим цветом, у выбранной (оранжевый фон) — белые, иначе теряются */
+.net-subtab[data-settab="apps"] .mdi { color: #4dc4ff; }
+.net-subtab[data-settab="updates"] .mdi { color: #3fb950; }
+.net-subtab.tool-active .mdi { color: #fff; }
+.net-subtab:hover { color: var(--text); border-color: var(--text-muted); }
+.net-subtab.tool-active { background: var(--wb-green); border-color: var(--wb-green); color: #fff; }
+
+/* Обновление: группы с цветом (--g), название и полоса слева в цвете группы */
+.net-upd-group { margin-bottom: 22px; }
+.upd-group-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--g); }
+.upd-group-title { font-size: 18px; font-weight: 800; color: var(--g); }
+.upd-group-count { font-size: 12px; color: var(--text-muted); background: var(--bg-elevated-2); border-radius: 999px; padding: 2px 9px; }
+.upd-group-head .upd-group-add { margin-left: auto; }
+.net-upd-group .net-upd-row { border-left: 4px solid var(--g); margin-bottom: 10px; }
+.net-upd-row .upd-name { font-size: 16px; font-weight: 700; color: var(--g); }
+.net-upd-row .upd-group { min-width: 190px; flex: none; }
+
+/* Закладка «Пути»: подпись, путь моноширинным шрифтом и «Скопировать»; пояснение — строкой ниже */
+.net-subtab[data-settab="paths"] .mdi { color: #f5c84c; }
+.net-path-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.net-path-row { display: grid; grid-template-columns: 240px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.net-path-label { font-weight: 700; color: var(--text); }
+.net-path-code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; padding: 7px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; overflow-wrap: anywhere; }
+.net-path-note { grid-column: 2 / -1; font-size: 12px; color: var(--text-muted); }
+
+/* Обновление: шрифт на ступень мельче (пользователь: «слишком крупно, не могу читать») */
+.upd-group-title { font-size: 16px; }
+.upd-group-count { font-size: 11px; }
+.net-upd-row .upd-name { font-size: 14.5px; }
+.net-upd-row input { font-size: 13px; }
+.net-upd-row .upd-url { font-size: 12px; }
+.net-upd-row select { font-size: 13px; }
+.net-upd-row .btn, .upd-group-head .btn { font-size: 12px; }
+
+/* Вкладка «Роутер»: соединения (по образцу Proxmox) */
+#rt-body { --pve: #3aa6c9; }
+.rt-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.rt-on { background: #2ecc71; }
+.rt-off { background: #8a8f98; }
+.rt-sub { color: var(--text-muted); font-size: 12.5px; margin-left: 15px; }
+
+/* Справочник → VPN: карточка сервера (строки — как в «Путях») */
+.net-vpn-list { display: flex; flex-direction: column; gap: 18px; }
+.net-vpn-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.net-vpn-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 16px; }
+.net-vpn-meta { color: var(--text-muted); font-size: 13px; }
+.net-vpn-note { color: var(--text-muted); font-size: 13px; }
+.net-vpn-row { grid-template-columns: 160px minmax(0, 1fr) auto; }
+.net-vpn-pencil { margin-left: auto; }
+.net-vpn-head input { flex: 1 1 160px; min-width: 120px; }
+.net-vpn-head .net-vpn-name { flex: 2 1 220px; }
+.net-vpn-head .net-vpn-date { flex: 0 1 120px; }
+.net-vpn-noteinput { width: 100%; }
+.net-vpn-row-edit { grid-template-columns: 200px minmax(0, 1fr) auto; }
+.net-vpn-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; }
+/* VPN: название сервера и подпись (место, дата, заметка) — разными цветами */
+.net-vpn-head > b { color: #4dc4ff; font-size: 17px; }
+.net-vpn-card .net-vpn-meta, .net-vpn-card .net-vpn-note { color: #f2c94c; }
+.net-vpn-head > .net-vpn-meta { font-size: 14px; }
+.net-vpn-note { font-size: 14px; }
+.net-vpn-head input.net-vpn-name { color: #4dc4ff; }
+/* VPN: по три поля в строке (логин | пароль | порт, WebBasePath | IP1 | IP2); число колонок задаёт app.js */
+.net-vpn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.net-vpn-half { grid-template-columns: auto minmax(0, 1fr) auto; }
+.net-vpn-half .net-path-label { min-width: 0; }
+@media (max-width: 760px) { .net-vpn-pair { grid-template-columns: 1fr !important; } }
+.net-vpn-empty, .net-vpn-card .net-vpn-note.net-vpn-empty { color: var(--text-muted); }
+
+/* Вкладка «Роутер»: шапка с большой кнопкой, карточки фактов, соединений и копий */
+.rt-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.rt-head-label { color: var(--text-muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+.rt-head-name { font-size: 26px; font-weight: 700; margin: 2px 0 4px; }
+.rt-read-btn { font-size: 18px; font-weight: 600; padding: 16px 34px; min-height: 56px; border-radius: 12px; white-space: nowrap; }
+.rt-read-btn .mdi { font-size: 22px; vertical-align: -3px; }
+.rt-card { background: var(--bg-input, rgba(255,255,255,.03)); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+.rt-card-title { margin: 0 0 12px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.rt-card-title .mdi { color: var(--wb-green); font-size: 22px; }
+.rt-card-title span { color: var(--text-muted); font-weight: 400; }
+.rt-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px 24px; }
+.rt-fact { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rt-fact span { color: var(--text-muted); font-size: 13px; }
+.rt-fact b { font-size: 16px; font-weight: 600; word-break: break-all; }
+.rt-fact:has(.rt-cid-copy) { grid-column: 1 / -1; }
+.rt-cid-copy { align-self: flex-start; margin-top: 4px; }
+.rt-when { margin-top: 14px; color: var(--text-muted); font-size: 13px; }
+.rt-read { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.rt-read-date { font-weight: 600; margin-bottom: 2px; }
+.rt-file { display: flex; align-items: center; gap: 10px; }
+.rt-file > .mdi { font-size: 18px; color: var(--text-muted); }
+.rt-file-startup > .mdi { color: var(--wb-green); }
+.rt-file-text { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: 14px; }
+.rt-file-text b { font-weight: 500; color: var(--text); }
+.rt-file-text span { color: var(--text-muted); font-size: 12.5px; }
+@media (max-width: 760px) { .rt-head { flex-direction: column; align-items: stretch; } }
+
+/* «Роутер»: цвета — иконки по смыслу, ссылки, CID, цветные заголовки карточек */
+.rt-card-main { border-top: 3px solid var(--wb-green); }
+.rt-fact { flex-direction: row; align-items: flex-start; gap: 12px; }
+.rt-fact > .mdi { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; background: var(--tone-bg); color: var(--tone); }
+.rt-fact-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rt-fact-body > span { color: var(--text-muted); font-size: 12.5px; }
+.rt-fact-body > b { font-size: 17px; color: var(--text); }
+.rt-tone-orange { --tone: #f0a030; --tone-bg: rgba(240,160,48,.16); }
+.rt-tone-green { --tone: #3fb950; --tone-bg: rgba(63,185,80,.16); }
+.rt-tone-green .rt-fact-body > b { color: #5fd16f; }
+.rt-tone-teal { --tone: #3aa6c9; --tone-bg: rgba(58,166,201,.16); }
+.rt-tone-blue { --tone: #4f8cff; --tone-bg: rgba(79,140,255,.16); }
+.rt-tone-violet { --tone: #b388ff; --tone-bg: rgba(179,136,255,.16); }
+.rt-tone-violet .rt-fact-body > b { color: #c9a8ff; }
+.rt-link { color: var(--accent); font-size: 17px; font-weight: 600; text-decoration: none; word-break: break-all; }
+.rt-link:hover { color: var(--accent-hover); text-decoration: underline; }
+.rt-link .mdi { font-size: 14px; opacity: .8; }
+.rt-tone-teal .rt-link { color: #4ec3e8; }
+.rt-cid { font-family: ui-monospace, Consolas, monospace; font-size: 16px; color: var(--wb-green) !important; letter-spacing: .02em; }
+.rt-muted { color: var(--text-muted) !important; font-weight: 400 !important; font-size: 14px !important; }
+.rt-when .mdi { color: var(--accent); }
+.rt-card-title .mdi { color: var(--accent); }
+.rt-card:has(.rt-read) .rt-card-title .mdi { color: var(--wb-green); }
+.rt-read { border-left: 3px solid var(--wb-green); }
+.rt-read-date { color: var(--wb-green); }
+.rt-file-config > .mdi { color: var(--accent); }
+.rt-file-json > .mdi { color: #b388ff; }
+
+/* «Роутер»: выбор заказчика в шапке, заметка «не считывался» */
+.rt-empty { display: flex; align-items: center; gap: 10px; padding: 16px 18px; margin-bottom: 16px; border: 1px dashed var(--wb-green); border-radius: 12px; color: var(--wb-green); font-size: 16px; }
+.rt-empty .mdi { font-size: 24px; }
+
+/* Окно роутера: поле CID на всю ширину, моноширинным и оранжевым */
+.rm-cid { display: block; margin-top: 14px; }
+.rm-cid input { font-family: ui-monospace, Consolas, monospace; color: var(--wb-green); }
+
+/* «Роутер»: выбор адреса считывания рядом с кнопкой */
+.rt-read-box { display: flex; align-items: flex-end; gap: 14px; }
+.rt-via-label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+@media (max-width: 760px) { .rt-read-box { flex-direction: column; align-items: stretch; } }
+
+/* «Роутер»: плашка состояния DHCP-сервера в таблице сегментов */
+.rt-dhcp { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; border: 1px solid currentColor; }
+.rt-dhcp-on { color: #5fd16f; background: rgba(63,185,80,.12); }
+.rt-dhcp-off { color: var(--danger); background: rgba(229,83,75,.12); }
+.rt-dhcp-relay { color: var(--wb-green); background: rgba(240,160,48,.12); }
+.rt-dhcp-none { color: var(--text-muted); border-style: dashed; }
+
+/* Справочник → «Пути»: цвета — заголовки, пути по системам, полосы у файлов данных */
+#set-pane-paths .net-set-title { display: flex; align-items: center; gap: 10px; }
+#set-pane-paths .net-set-title::before { content: ''; width: 5px; height: 20px; border-radius: 3px; background: var(--pc, var(--wb-green)); }
+#set-pane-paths .net-set-title:nth-of-type(1) { --pc: #b388ff; }
+#set-pane-paths .net-set-title:nth-of-type(2) { --pc: #f0a030; }
+#set-pane-paths .net-set-title:nth-of-type(3) { --pc: #4f8cff; }
+#set-pane-paths .net-set-title:nth-of-type(4) { --pc: #3fb950; }
+.pth-tone-orange { --pc: #f0a030; }
+.pth-tone-blue { --pc: #4f8cff; }
+.pth-tone-violet { --pc: #b388ff; }
+.pth-tone-teal { --pc: #3aa6c9; }
+.pth-tone-green { --pc: #3fb950; }
+.net-path-row[class*="pth-tone-"] { border-left: 4px solid var(--pc); }
+.net-path-row[class*="pth-tone-"] .net-path-label .mdi { color: var(--pc); font-size: 20px; vertical-align: -3px; }
+.net-path-row[class*="pth-tone-"] .net-path-code { color: color-mix(in srgb, var(--pc) 60%, #fff); }
+.pth-file-orange { --pc: #f0a030; } .pth-file-blue { --pc: #4f8cff; } .pth-file-green { --pc: #3fb950; }
+.pth-file-violet { --pc: #b388ff; } .pth-file-teal { --pc: #3aa6c9; }
+.net-set-row.pth-file { border-left: 4px solid var(--pc); }
+.net-set-row.pth-file .net-set-name { color: var(--pc); }
+.net-set-row.pth-json .net-set-name { color: var(--text); }
+.net-set-ports.pth-yes { color: #5fd16f; font-weight: 600; }
+.net-set-ports.pth-no { color: var(--danger); font-weight: 600; }
+.net-subtab[data-settab="updates"]:not(.tool-active) .mdi { color: #4dc4ff; }
+
+/* «Пути»: блок архива данных */
+.net-backup { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+/* «Загрузить» — это label (внутри выбор файла), а общее правило label ставит содержимое столбиком;
+   «Скачать» — ссылка с подчёркиванием. Приводим обе к одному виду и высоте */
+.net-backup .btn {
+  display: inline-flex; flex-direction: row; align-items: center; gap: 8px;
+  box-sizing: border-box; height: 40px; text-decoration: none; cursor: pointer;
+}
+.net-backup .btn-primary { border: 1px solid transparent; }
+.net-backup .mdi { font-size: 18px; }
+
+/* «Адреса и доступы — объект»: тире, иконка и имя объекта — оранжевым (цвет сканера) */
+.net-cust-obj { color: #f0a030; }
+.net-cust-obj .mdi { margin: 0 2px; }
+
+/* Список поиска: надпись «Wiren Board» — цветом полосы слева (зелёный, или цвет из «Настроек») */
+.scan-row.scan-wb .scan-kind { color: var(--kind-color, var(--success)); }
+
+/* Справа от «Адреса и доступы — объект»: мелко, когда объект сканировали последний раз */
+.net-cust-scan { font-size: 12px; color: var(--text-muted); text-align: right; }
+.net-cust-scan .mdi { margin-right: 3px; }
+
+/* VPN: значок в заголовке карточки; кнопки «Открыть» и «Скопировать» рядом; сетка 3 колонки (пароль под логином) */
+.net-vpn-icon { font-size: 22px; color: #4dc4ff; }
+.net-vpn-btns { display: inline-flex; gap: 6px; }
+.net-vpn-pair.net-vpn-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .net-vpn-pair.net-vpn-grid3 { grid-template-columns: 1fr; } }
+/* Логин — зелёным, пароль — оранжево-розовым: отличаются от жёлтых примечаний и синих заголовков */
+.net-vpn-login .net-path-code, .net-vpn-login .net-path-label { color: #5ec27a; }
+.net-vpn-pass .net-path-code, .net-vpn-pass .net-path-label { color: #ff9f6b; }
+
+/* VPN: IP1/IP2 — поле ввода в просмотре, тем же моноширинным шрифтом, что значения рядом */
+.net-vpn-card input.net-vpn-ip { min-width: 0; width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+
+/* VPN: поля, вписываемые в карточке (IP1, IP2, примечание). Справа отметка сохранения;
+   рамка поля: жёлтая — сохраняю, зелёная — сохранено, красная — не сохранилось */
+.net-vpn-half:has(.net-vpn-ip) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.net-vpn-half:has(.net-vpn-ip) .net-vpn-mark { grid-column: 2 / -1; }
+.net-vpn-noterow { grid-template-columns: 160px minmax(0, 1fr) auto; }
+.net-vpn-card input.net-vpn-noteedit { width: 100%; min-width: 0; color: #f2c94c; font-size: 14px; }
+.net-vpn-mark { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.net-vpn-mark:empty { display: none; }
+[data-save="busy"] input { border-color: #f2c94c; }
+[data-save="busy"] .net-vpn-mark { color: #f2c94c; }
+[data-save="ok"] input { border-color: #5ec27a; }
+[data-save="ok"] .net-vpn-mark { color: #5ec27a; }
+[data-save="err"] input { border-color: #ff6b6b; }
+[data-save="err"] .net-vpn-mark { color: #ff6b6b; font-weight: 600; }
+
+/* Снифер (Настройки → «Снифер»): поля в ряд, подписи над полями — как на вкладке «Сканировать» */
+.sn-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 18px; margin-bottom: 12px; }
+.sn-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-muted); }
+.sn-field input { width: 340px; }
+.sn-buttons { display: flex; gap: 10px; margin-left: auto; }
+.sn-status { color: var(--text-muted); font-size: 14px; margin: 0 0 14px; min-height: 1.2em; }
+.sn-via { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 13px; background: rgba(255,255,255,.05); border: 1px solid var(--border); }
+.sn-via.sn-vpn { color: #4fd1c5; border-color: rgba(79,209,197,.45); background: rgba(79,209,197,.08); }
+.sn-via.sn-isp { color: #7ab8ff; border-color: rgba(122,184,255,.40); background: rgba(122,184,255,.08); }
+.sn-via.sn-lan { color: #b9a4ff; border-color: rgba(185,164,255,.40); background: rgba(185,164,255,.08); }
+.sn-noreply { color: #ff8a80; font-size: 12px; font-style: italic; }
+
+/* Слово пользователя: «опять всё беленькое» — у каждой колонки свой цвет */
+.sn-who { color: #b388ff; }                 /* устройство — фиолетовый, как «Клиенты» на вкладке «Роутер» */
+.sn-dst { color: #4fd1c5; }                 /* адрес назначения — бирюзовый */
+.sn-host { color: #8bd17c; font-size: 13px; margin-top: 2px; } /* имя сервера — зелёный */
+.sn-ip { color: #4fd1c5; }
+.sn-port { color: #f0a030; font-weight: 700; }
+.sn-port-tls { color: #66d17a; font-weight: 700; }
+.sn-port-dns { color: #b388ff; font-weight: 700; }
+.sn-port-name { color: var(--text-muted); font-size: 13px; }
+.sn-proto { display: inline-block; padding: 1px 7px; border-radius: 5px; font-size: 12px; font-weight: 700; letter-spacing: .03em; }
+.sn-proto-tcp { color: #7ab8ff; background: rgba(122,184,255,.12); }
+.sn-proto-udp { color: #f78fb3; background: rgba(247,143,179,.12); }
+.sn-proto-icmp { color: #c9c9c9; background: rgba(255,255,255,.08); }
+.sn-count { color: var(--text-muted); }
+.sn-tx { color: #f0a030; }                  /* отправлено — оранжевый */
+.sn-rx { color: #66d17a; }                  /* принято — зелёный */
+.sn-speed b { color: #ffd54f; }
+
+/* Свежие соединения (последние 10 с) — золотистым: полоса слева, тёплая заливка, золотые имена */
+.pve-table tr.sn-recent td { background: rgba(230,190,80,.13); }
+.pve-table tr.sn-recent td:first-child { box-shadow: inset 4px 0 0 #e6be50; }
+.pve-table tr.sn-recent .sn-who,
+.pve-table tr.sn-recent .sn-dst { color: #ffd76a; }
+.rt-card-title .sn-fresh { color: #e6be50; font-size: 14px; font-weight: 700; margin-left: 8px; }
+.sn-dev-table tr.sn-pick { cursor: pointer; }
+.sn-dev-table tr.sn-pick:hover td { background: rgba(255,255,255,.04); }
+
+/* Снифер: значок «скопировать» справа от IP — неприметный, ярче при наведении */
+.sn-copy { background: none; border: none; padding: 0 0 0 6px; margin: 0; cursor: pointer; color: var(--text-muted); font-size: 15px; line-height: 1; vertical-align: baseline; opacity: .7; }
+.sn-copy:hover { color: var(--accent); opacity: 1; }
+
+/* IP-приложения (Настройки → «IP-приложения»): строки «подсеть — название — Удалить» */
+.ipa-head, .ipa-row { display: grid; grid-template-columns: 26px 240px minmax(260px, 1fr) auto auto; gap: 10px; align-items: center; }
+.ipa-head { color: var(--text-muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+.ipa-row { margin-bottom: 8px; }
+.ipa-row input { width: 100%; box-sizing: border-box; }
+.ipa-row .ipa-cidr { font-family: var(--font-mono, ui-monospace, Consolas, monospace); color: #4fd1c5; }
+.ipa-row .ipa-name { color: #ffd54f; }
+.ipa-row input.ipa-bad { border-color: #ff6b6b; color: #ff8a80; background: rgba(255,107,107,.06); }
+
+/* Снифер: название приложения из базы — мелким жёлтым под IP (слово пользователя) */
+.sn-app { color: #ffd54f; font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+
+/* IP-приложения: состояние рядом с «Сохранить» — как у заказчиков */
+.ipa-state-dirty { color: #f0a030; }
+.ipa-state-ok { color: #66d17a; }
+.ipa-state-err { color: #ff8a80; }
+
+/* IP-приложения: ручка перетаскивания слева и черта «вставить сюда» */
+.ipa-drag { cursor: grab; color: var(--text-muted); font-size: 22px; line-height: 1; display: flex; justify-content: center; user-select: none; }
+.ipa-drag:hover { color: var(--accent); }
+.ipa-drag:active { cursor: grabbing; }
+.ipa-row { position: relative; }
+.ipa-row.ipa-dragging { opacity: .45; }
+.ipa-row.ipa-over-top::before, .ipa-row.ipa-over-bottom::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--accent); }
+.ipa-row.ipa-over-top::before { top: -6px; }
+.ipa-row.ipa-over-bottom::after { bottom: -6px; }
+
+/* Снифер: «Главное» / «IP-приложения» — третий ряд вкладок, тонкие, с подчёркиванием.
+   Три ряда оранжевых «таблеток» подряд сливались (слово пользователя: «всё выделенное жёлтым — бред какой-то»),
+   поэтому внутренние вкладки — другого вида: текст и линия снизу, оранжевая только у выбранной */
+#sn-tabs { gap: 4px; margin: 4px 0 18px; border-bottom: 1px solid var(--border); }
+#sn-tabs .net-subtab {
+  padding: 8px 16px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+#sn-tabs .net-subtab .mdi { font-size: 17px; color: inherit; }
+#sn-tabs .net-subtab:hover { color: var(--text); border-bottom-color: var(--text-muted); }
+#sn-tabs .net-subtab.tool-active { background: none; color: #f0a030; border-bottom-color: #f0a030; }
+#sn-tabs .net-subtab.tool-active .mdi { color: #f0a030; }
+
+/* Снифер: поля своего роутера — уже поля фильтра, в один ряд с «Сохранить» */
+.sn-router .sn-field input { width: 240px; }
+.sn-router .sn-buttons { align-items: center; }
+
+/* ---- Группы разделов в шапке: крупные значки справа от версии ---- */
+.area-groups { display: inline-flex; gap: 10px; margin-left: 22px; }
+.area-group {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 64px; height: 46px; padding: 0; font-size: 26px; cursor: pointer;
+  color: var(--wb-green); background: var(--bg-elevated);
+  border: 1px solid var(--border); border-radius: 12px;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.area-group:hover { border-color: var(--wb-green); }
+.area-group-active { color: #fff; background: var(--wb-green); border-color: var(--wb-green); }
+
+/* ---- Выбор заказчика с поиском: вид тот же, что у выпадающих списков ---- */
+.scan-field {
+  display: flex; flex-direction: column; gap: 4px;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted);
+}
+.cust-pick { position: relative; width: 240px; text-transform: none; letter-spacing: 0; }
+.cust-pick .cust-pick-input {
+  width: 100%; box-sizing: border-box; padding: 9px 34px 9px 34px;
+  font-family: inherit; font-size: 14px; color: var(--text);
+  /* Лупа слева: без неё поле выглядело как обычный список, и поиска в нём не видели */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23f0a030' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='M16 16l5 5'/%3E%3C/svg%3E") no-repeat left 11px center, var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239aa1ac' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+  border: 1px solid var(--border); border-radius: 6px; outline: none;
+}
+.cust-pick .cust-pick-input:hover, .cust-pick .cust-pick-input:focus { border-color: var(--accent); }
+.cust-pick-list {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 30;
+  min-width: 100%; max-width: 420px; width: max-content; max-height: 340px; overflow-y: auto;
+  padding: 4px; background: var(--bg-elevated); color-scheme: dark;
+  border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.cust-pick-item {
+  display: flex; justify-content: space-between; gap: 18px; padding: 7px 10px;
+  font-size: 14px; font-weight: 400; color: var(--text); border-radius: 5px; cursor: pointer;
+}
+.cust-pick-item:hover { background: rgba(255, 255, 255, 0.05); }
+.cust-pick-item.on { background: rgba(240, 160, 48, 0.2); }
+.cust-pick-note { color: #f2c94c; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cust-pick-empty { padding: 7px 10px; font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.cust-pick-big { width: 320px; margin: 4px 0 6px; }
+.cust-pick-big .cust-pick-input { font-size: 16px; font-weight: 700; }
+
+/* Поиск над списком заказчиков */
+.net-cust-search {
+  width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 8px 10px;
+  font-family: inherit; font-size: 14px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 6px; outline: none; color-scheme: dark;
+}
+.net-cust-search:focus { border-color: var(--accent); }
+
+/* Внутри Home Assistant остаются только «Сеть» и «Настройки» */
+html[data-ha] .area-groups,
+html[data-ha] .area-tab[data-area="sniff"],
+html[data-ha] .scan-field { display: none; }

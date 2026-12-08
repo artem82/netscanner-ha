@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Net Scanner</title>
+  <!-- Значок вкладки браузера: «NS» в оранжевом круге -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="vendor/mdi/css/materialdesignicons.min.css" />
+  <link rel="stylesheet" href="style.css?v=0.5.5a" />
+</head>
+<body>
+  <div class="layout">
+    <main class="main">
+      <h1 class="app-title">
+        <span class="app-name app-name-solo"><i class="mdi mdi-lan app-ha-icon"></i>Net <span class="app-name-accent">Scanner</span></span>
+        <span class="app-version" id="app-version" hidden></span>
+        <!-- Две большие группы разделов: поиск по сети и работа с заказчиком -->
+        <span class="area-groups">
+          <button type="button" class="area-group area-group-active" data-group="scan" title="Сканировать" aria-label="Сканировать"><i class="mdi mdi-magnify"></i></button>
+          <button type="button" class="area-group" data-group="customers" title="Заказчики" aria-label="Заказчики"><i class="mdi mdi-account-group-outline"></i></button>
+          <button type="button" class="area-group" data-group="book" title="Справочник" aria-label="Справочник"><i class="mdi mdi-book-open-variant"></i></button>
+        </span>
+      </h1>
+
+      <section class="sites-card">
+        <!-- Видны вкладки только той группы, что выбрана в шапке -->
+        <div class="files-header">
+          <div class="area-tabs" data-tabs="scan">
+            <button type="button" class="area-tab area-active" data-area="scan">
+              <i class="mdi mdi-lan"></i> Сеть
+            </button>
+            <button type="button" class="area-tab" data-area="settings">
+              <i class="mdi mdi-cog-outline"></i> Настройки
+            </button>
+            <button type="button" class="area-tab" data-area="sniff">
+              <i class="mdi mdi-radar"></i> Снифер
+            </button>
+          </div>
+          <div class="area-tabs hidden" data-tabs="customers">
+            <button type="button" class="area-tab" data-area="customers">
+              <i class="mdi mdi-account-group-outline"></i> Заказчики
+            </button>
+            <button type="button" class="area-tab" data-area="router">
+              <i class="mdi mdi-router-wireless"></i> Роутер
+            </button>
+            <button type="button" class="area-tab" data-area="proxmox">
+              <i class="mdi mdi-server"></i> Proxmox
+            </button>
+            <button type="button" class="area-tab" data-area="cameras">
+              <i class="mdi mdi-cctv"></i> Камеры <span class="net-tab-count hidden" id="cam-count"></span>
+            </button>
+          </div>
+          <div class="area-tabs hidden" data-tabs="book">
+            <button type="button" class="area-tab" data-area="updates">
+              <i class="mdi mdi-wifi-marker"></i> UniFi
+            </button>
+            <button type="button" class="area-tab" data-area="vpn">
+              <i class="mdi mdi-shield-lock-outline"></i> VPN
+            </button>
+            <button type="button" class="area-tab" data-area="paths">
+              <i class="mdi mdi-folder-outline"></i> Пути
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== Поиск ===== -->
+        <div id="area-scan">
+          <div class="scan-panel net-scan-panel">
+            <div class="scan-range">
+              <div class="scan-field" title="Начните печатать имя или примечание. Заказчики ведутся в разделе «Заказчики»">
+                Поиск заказчика
+                <div class="cust-pick" id="scan-customer">
+                  <input type="text" class="cust-pick-input" aria-label="Заказчик" placeholder="Имя или примечание…" spellcheck="false" autocomplete="off" />
+                  <div class="cust-pick-list hidden"></div>
+                </div>
+              </div>
+              <label>
+                Подсеть
+                <input type="text" id="scan-subnet" placeholder="192.168.1" />
+              </label>
+              <label class="scan-num">
+                с
+                <input type="number" id="scan-from" min="1" max="254" value="1" />
+              </label>
+              <label class="scan-num">
+                по
+                <input type="number" id="scan-to" min="1" max="254" value="253" />
+              </label>
+              <label class="scan-num" title="Дополнительно проверить свой порт на каждом адресе">
+                ещё порт
+                <input type="number" id="scan-port" min="1" max="65535" value="8081" placeholder="—" />
+              </label>
+              <button type="button" class="btn btn-primary btn-small" id="scan-run">Искать</button>
+              <button type="button" class="btn btn-secondary btn-small hidden" id="scan-stop">Остановить</button>
+            </div>
+            <div class="scan-hints" id="scan-hints"></div>
+            <div class="net-studios" id="net-studios"></div>
+            <!-- Сверка найденного с адресами заказчика: что на что поменять, решает человек -->
+            <div class="net-sync hidden" id="scan-sync"></div>
+            <div class="scan-status hidden" id="scan-status"></div>
+            <div class="scan-results" id="scan-results"></div>
+          </div>
+        </div>
+
+        <!-- ===== Заказчики: подсеть, диапазон, порт и логин камер ===== -->
+        <div id="area-customers" class="hidden">
+            <!-- Заказчики: у каждого свои подсеть, диапазон, порт и логин камер.
+                 Выбрал — поля поиска и логин на вкладке «Камеры» заполнились -->
+            <div class="net-cust-layout">
+              <div class="net-customers">
+                <div class="net-cust-head">
+                  <h3>Заказчики</h3>
+                  <button type="button" class="btn btn-secondary btn-small" id="cust-new">+ Новый</button>
+                </div>
+                <input type="search" class="net-cust-search" id="cust-search" placeholder="Поиск по имени или примечанию" aria-label="Поиск заказчика" spellcheck="false" autocomplete="off" />
+                <div class="net-cust-list" id="cust-list"></div>
+                <div class="net-cust-edit hidden" id="cust-edit">
+                  <label>
+                    Название
+                    <input type="text" id="cust-name" maxlength="60" spellcheck="false" autocomplete="off" />
+                  </label>
+                  <label>
+                Примечание
+                <input type="text" id="cust-note" maxlength="120" placeholder="например: вход через Keenetic, камеры Hikvision" spellcheck="false" autocomplete="off" />
+              </label>
+              <div class="net-cust-login">
+                    <label>
+                      Логин камер
+                      <input type="text" id="cust-user" spellcheck="false" autocomplete="off" />
+                    </label>
+                    <label>
+                      Пароль камер
+                      <span class="pass-wrap"><input type="password" id="cust-pass" spellcheck="false" autocomplete="new-password" /><button type="button" class="pass-eye" data-for="cust-pass" title="Показать пароль"><i class="mdi mdi-eye"></i></button></span>
+                    </label>
+                  </div>
+              <div class="net-cust-login">
+                    <label>
+                      Логин роутера
+                      <input type="text" id="cust-router-user" spellcheck="false" autocomplete="off" />
+                    </label>
+                    <label>
+                      Пароль роутера
+                      <span class="pass-wrap"><input type="password" id="cust-router-pass" spellcheck="false" autocomplete="new-password" /><button type="button" class="pass-eye" data-for="cust-router-pass" title="Показать пароль"><i class="mdi mdi-eye"></i></button></span>
+                    </label>
+                  </div>
+                  <div class="net-cust-actions">
+                    <button type="button" class="btn btn-primary btn-small" id="cust-save">Сохранить</button>
+                    <button type="button" class="btn btn-secondary btn-small" id="cust-close">Закрыть</button>
+                    <button type="button" class="btn btn-danger btn-small hidden" id="cust-delete">Удалить</button>
+                    <span class="net-save-state" data-save-state></span>
+                  </div>
+                </div>
+                </div>
+              <!-- Справа: адреса и доступы, диапазон поиска и общая кнопка «Сохранить» -->
+              <div class="net-cust-right">
+              <!-- Адреса и доступы выбранного заказчика — как в таблице «Адреса объектов» -->
+              <div class="net-cust-links hidden" id="cust-links-card">
+                <div class="net-cust-head"><h3 id="cust-links-title">Адреса и доступы</h3><span class="net-cust-scan hidden" id="cust-links-scan"></span></div>
+                <div class="net-link-rows" id="cust-links"></div>
+              </div>
+              <!-- Окно настроек роутера (шестерёнка в строке «Роутер»): адреса, логин, сканирование настроек и своя кнопка «Сохранить» -->
+              <div class="modal-backdrop hidden" id="router-read">
+                <div class="modal router-modal" role="dialog" aria-modal="true" aria-labelledby="router-modal-title">
+                  <div class="modal-head">
+                    <h3 id="router-modal-title"><i class="mdi" id="dev-icon"></i> <span id="dev-title"></span> <span id="router-modal-customer"></span></h3>
+                    <button type="button" class="modal-close" id="router-close" title="Закрыть">✕</button>
+                  </div>
+                  <div class="modal-body net-router-read">
+                    <div class="dev-addr-rows">
+                      <div class="dev-addr-row">
+                        <span class="dev-addr-name"><i class="mdi mdi-lan"></i><span class="dev-addr-text" id="dev-addr-label">Адрес</span></span>
+                        <input type="text" id="router-url" placeholder="192.168.1.1" spellcheck="false" autocomplete="off" />
+                        <a class="btn btn-secondary btn-small" id="router-url-open" target="_blank" rel="noopener">→ Открыть</a>
+                      </div>
+                      <div class="dev-addr-row rm-router-only">
+                        <span class="dev-addr-name"><i class="mdi mdi-earth"></i><span class="dev-addr-text">Внешний адрес</span></span>
+                        <input type="text" id="router-url-ext" placeholder="имя.netcraze.pro" spellcheck="false" autocomplete="off" />
+                        <a class="btn btn-secondary btn-small" id="router-url-ext-open" target="_blank" rel="noopener">→ Открыть</a>
+                      </div>
+                    </div>
+                    <div class="net-router-read-form">
+                      <label>
+                        <span class="dev-field-name"><i class="mdi mdi-account"></i>Логин</span>
+                        <span class="dev-copy-wrap">
+                          <input type="text" id="router-user" spellcheck="false" autocomplete="off" />
+                          <button type="button" class="btn btn-secondary btn-small dev-copy" data-for="router-user" data-what="Логин" title="Скопировать логин"><i class="mdi mdi-content-copy"></i></button>
+                        </span>
+                      </label>
+                      <label>
+                        <span class="dev-field-name"><i class="mdi mdi-lock"></i>Пароль</span>
+                        <span class="dev-copy-wrap">
+                          <input type="text" id="router-pass" spellcheck="false" autocomplete="off" />
+                          <button type="button" class="btn btn-secondary btn-small dev-copy" data-for="router-pass" data-what="Пароль" title="Скопировать пароль"><i class="mdi mdi-content-copy"></i></button>
+                        </span>
+                      </label>
+                    </div>
+                    <label class="rm-router-only rm-cid">
+                      <span class="dev-field-name"><i class="mdi mdi-cellphone-link"></i>CID · облачная служба для мобильных приложений</span>
+                      <span class="dev-copy-wrap">
+                        <input type="text" id="router-cid" readonly spellcheck="false" placeholder="ещё не считан — нажмите «Считать роутер» на вкладке «Роутер»" />
+                        <button type="button" class="btn btn-secondary btn-small dev-copy" data-for="router-cid" data-what="CID" title="Скопировать CID"><i class="mdi mdi-content-copy"></i></button>
+                      </span>
+                    </label>
+                    <div class="net-router-read-hint rm-router-only">Считывание настроек и соединения роутера — на вкладке «Роутер».</div>
+                  </div>
+                  <div class="modal-foot">
+                    <button type="button" class="btn btn-secondary btn-small hidden" id="dev-add">+ Ещё</button>
+                    <button type="button" class="btn btn-danger btn-small hidden" id="dev-delete">Удалить</button>
+                    <span class="net-save-state" id="router-save-state"></span>
+                    <button type="button" class="btn btn-primary btn-small" id="router-save">Сохранить</button>
+                    <button type="button" class="btn btn-secondary btn-small" id="router-close2">Закрыть</button>
+                  </div>
+                </div>
+              </div>
+              <!-- Диапазон поиска заказчика: подставляется на вкладку «Сеть» при выборе -->
+              <div class="net-cust-links hidden" id="cust-range-card">
+                <div class="net-cust-head"><h3>Диапазон поиска</h3></div>
+                <div class="scan-range">
+                  <label>
+                    Подсеть
+                    <input type="text" id="cust-subnet" placeholder="192.168.1" spellcheck="false" autocomplete="off" />
+                  </label>
+                  <label class="scan-num">
+                    с
+                    <input type="number" id="cust-from" min="1" max="254" />
+                  </label>
+                  <label class="scan-num">
+                    по
+                    <input type="number" id="cust-to" min="1" max="254" />
+                  </label>
+                  <label class="scan-num" title="Дополнительно проверить свой порт на каждом адресе">
+                    ещё порт
+                    <input type="number" id="cust-port" min="1" max="65535" placeholder="—" />
+                  </label>
+                </div>
+                <div class="net-cust-hint">Эти числа встают в поля вкладки «Сеть», когда выбран этот заказчик. «Искать» тоже запоминает их сама.</div>
+              </div>
+              <div class="net-cust-actions hidden" id="cust-savebar">
+                <button type="button" class="btn btn-primary btn-small" id="cust-save2">Сохранить</button>
+                <span class="net-save-state" data-save-state></span>
+              </div>
+              </div>
+            </div>
+        </div>
+
+        <!-- ===== Камеры: найденные поиском и добавленные руками ===== -->
+        <div id="area-cameras" class="hidden">
+          <div class="scan-range net-cam-bar">
+            <!-- Логин и пароль камер — на вкладке «Заказчики»; здесь только чьи они -->
+            <div class="net-cam-owner" id="cam-owner" title="Логин и пароль камер задаются на вкладке «Заказчики»"></div>
+            <!-- Для камер, которые не опознались сами: на объекте они обычно
+                 одной марки, выбирать у каждой по отдельности незачем -->
+            <label class="hidden" id="cam-vendor-all-box">
+              Неопознанным — производитель
+              <select id="cam-vendor-all">
+                <option value="">выбрать…</option>
+                <option value="hikvision">Hikvision</option>
+                <option value="dahua">Dahua</option>
+              </select>
+            </label>
+            <span class="net-cam-gap"></span>
+            <label>
+              Камера по адресу
+              <input type="text" id="cam-add-host" placeholder="192.168.1.64" spellcheck="false" />
+            </label>
+            <button type="button" class="btn btn-secondary btn-small" id="cam-add">Добавить</button>
+          </div>
+          <div class="scan-status" id="cam-empty">Камер нет — запустите поиск на вкладке «Сеть» или добавьте по адресу.</div>
+          <div class="net-cam-grid" id="cam-grid"></div>
+        </div>
+
+        <!-- ===== Настройки: по каким портам опознаются программы ===== -->
+        <!-- ===== Proxmox: статистика через API по кнопке «Считать» (адрес и логин — из строки «Proxmox» заказчика) ===== -->
+        <div id="area-proxmox" class="hidden">
+          <div class="scan-range net-pve-bar">
+            <span class="net-cam-customer" id="pve-customer"></span>
+            <button type="button" class="btn btn-primary btn-small" id="pve-read">Считать</button>
+            <span class="net-pve-status" id="pve-status"></span>
+          </div>
+          <div id="pve-body"></div>
+        </div>
+
+        <!-- ===== Роутер: настройки и соединения Keenetic по кнопке «Считать» (адрес и логин — у заказчика, как у Proxmox) ===== -->
+        <div id="area-router" class="hidden">
+          <div class="rt-head">
+            <div class="rt-head-text">
+              <div class="rt-head-label">Роутер заказчика</div>
+              <div class="cust-pick cust-pick-big" id="rt-customer">
+                  <input type="text" class="cust-pick-input" aria-label="Заказчик" placeholder="Имя или примечание…" spellcheck="false" autocomplete="off" />
+                  <div class="cust-pick-list hidden"></div>
+                </div>
+              <div class="net-pve-status" id="router-read-status"></div>
+            </div>
+            <div class="rt-read-box">
+              <label class="rt-via-label">Считывать по адресу
+                <select id="rt-via" title="С какого адреса считывать роутер"></select>
+              </label>
+              <button type="button" class="btn btn-primary rt-read-btn" id="router-read-btn"><i class="mdi mdi-refresh"></i> Считать роутер</button>
+            </div>
+          </div>
+          <div id="rt-body"></div>
+          <section class="rt-card">
+            <h3 class="rt-card-title"><i class="mdi mdi-content-save-outline"></i> Сохранённые копии <span id="router-files-count"></span></h3>
+            <div id="router-files-list" class="net-router-files-list">Загрузка…</div>
+            <p class="scan-hint">Только чтение. Каждое считывание — три файла: резервная копия startup-config (её можно загрузить обратно в роутер), настройки для просмотра (пароли скрыты) и всё считанное. Хранятся последние 5 считываний, старые удаляются сами. Папка: data/keenetic/«заказчик». Адрес и логин — из строки «Роутер» заказчика.</p>
+          </section>
+          <details id="router-read-config" class="hidden">
+            <summary>Показать настройки</summary>
+            <pre id="router-read-text"></pre>
+          </details>
+        </div>
+
+        <!-- ===== Снифер — отдельный раздел верхнего ряда (слово пользователя: «вынесем выше»); внутри «Главное» и «IP-приложения» ===== -->
+          <div id="area-sniff" class="hidden">
+            <div class="net-subtabs sn-tabs" id="sn-tabs">
+              <button type="button" class="net-subtab tool-active" data-sntab="main"><i class="mdi mdi-swap-horizontal"></i> Главное</button>
+              <button type="button" class="net-subtab" data-sntab="ipapps"><i class="mdi mdi-ip-network-outline"></i> IP-приложения</button>
+            </div>
+
+          <!-- ===== IP-приложения: подсеть → название (данные отдельно: data/ip-apps/, server/ipApps.js) ===== -->
+          <div id="sn-pane-ipapps" class="hidden">
+            <h3 class="net-set-title">IP-приложения</h3>
+            <p class="net-set-note">Какому приложению принадлежат адреса: подсеть с маской (<code>155.212.204.0/24</code> — это 155.212.204.0–255) или один адрес, и название. Снифер подписывает этим названием адрес назначения — мелким жёлтым под IP. Если адрес попадает в несколько подсетей, берётся самая узкая. Изменения сохраняются кнопкой «Сохранить»; неверная подсеть подсвечивается красным и не учитывается.</p>
+            <div class="sites-card ipa-card">
+              <div class="ipa-head"><span></span><span>Подсеть</span><span>Приложение</span><span></span><span></span></div>
+              <div id="ipa-list"></div>
+              <div class="scan-range">
+                <button type="button" class="btn btn-secondary btn-small" id="ipa-add">+ Добавить</button>
+                <button type="button" class="btn btn-primary btn-small" id="ipa-save">Сохранить</button>
+                <button type="button" class="btn btn-secondary btn-small" id="ipa-export" title="Файл для «Списков доменных имён» Keenetic: по одному адресу в строке"><i class="mdi mdi-file-export-outline"></i> Экспорт в TXT</button>
+                <span class="net-upd-state" id="ipa-state"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== Главное: кто куда подключается через роутер (таблица соединений Keenetic) ===== -->
+          <div id="sn-pane-main">
+            <h3 class="net-set-title">Снифер · соединения через роутер</h3>
+            <p class="net-set-note">Кто в сети куда подключается прямо сейчас — по таблице соединений самого роутера Keenetic (на роутер ничего не ставится, ничего не сохраняется). Роутер — свой у снифера, заказчики тут ни при чём. «Скан сети» — список устройств роутера для выбора; «Старт» — соединения раз в 3 секунды; «Стоп» или уход из раздела — выход из роутера.</p>
+            <!-- Роутер снифера: свои адрес, логин, пароль (data/sniffer/router.json), сохраняются кнопкой -->
+            <div class="sites-card sn-controls sn-router">
+              <div class="sn-field"><label for="sn-url">Адрес роутера</label><input type="text" id="sn-url" placeholder="192.168.1.1 или имя.netcraze.pro" autocomplete="off" spellcheck="false" /></div>
+              <div class="sn-field"><label for="sn-user">Логин</label><input type="text" id="sn-user" placeholder="admin" autocomplete="off" spellcheck="false" /></div>
+              <div class="sn-field"><label for="sn-pass">Пароль</label><span class="pass-wrap"><input type="password" id="sn-pass" spellcheck="false" autocomplete="new-password" /><button type="button" class="pass-eye" data-for="sn-pass" title="Показать пароль"><i class="mdi mdi-eye"></i></button></span></div>
+              <div class="sn-buttons">
+                <button type="button" class="btn btn-primary" id="sn-router-save">Сохранить</button>
+                <span class="net-upd-state" id="sn-router-state"></span>
+              </div>
+            </div>
+            <div class="sites-card sn-controls">
+              <div class="sn-field"><label for="sn-device">Устройство</label><select id="sn-device"><option value="">Сначала «Скан сети»</option></select></div>
+              <div class="sn-field"><label for="sn-filter">Фильтр по IP</label><input type="text" id="sn-filter" placeholder="192.168.1.101, часть адреса, порт или имя" autocomplete="off" spellcheck="false" /></div>
+              <div class="sn-buttons">
+                <button type="button" class="btn btn-secondary" id="sn-scan"><i class="mdi mdi-lan-pending"></i> Скан сети</button>
+                <button type="button" class="btn btn-primary" id="sn-start"><i class="mdi mdi-play"></i> Старт</button>
+                <button type="button" class="btn btn-secondary hidden" id="sn-stop"><i class="mdi mdi-stop"></i> Стоп</button>
+              </div>
+            </div>
+            <div class="sn-status" id="sn-status"></div>
+            <div id="sn-devices"></div>
+            <div id="sn-table"></div>
+          </div>
+          </div>
+
+        <div id="area-settings" class="hidden">
+          <div id="set-pane-apps">
+          <h3 class="net-set-title">Встроенные</h3>
+          <p class="net-set-note">Вшиты в программу и опознаются по ответу устройства, а не только по порту. Менять можно цвет полосы.</p>
+          <div class="net-set-list" id="set-builtin"></div>
+          <p class="net-set-note">Вшитые метки по набору портов — правятся целиком (порты, совпадение, кнопка), удалить нельзя.</p>
+          <div class="net-set-list" id="set-presets"></div>
+
+          <h3 class="net-set-title">Свои программы</h3>
+          <p class="net-set-note">Порт открыт — значит, программа здесь (ответ не проверяется). Если хост уже опознан встроенным правилом, программа показывается плашкой.</p>
+          <div class="net-set-list" id="set-custom"></div>
+          <div class="net-set-form" id="app-form">
+            <div class="scan-range">
+              <label>
+                Название
+                <input type="text" id="app-name" maxlength="40" placeholder="Immich" />
+              </label>
+              <label>
+                Цвет полосы
+                <input type="color" id="app-color" value="#f0a030" />
+              </label>
+            </div>
+            <div class="scan-range">
+              <label>
+                Порт
+                <input type="number" id="app-port-input" min="1" max="65535" placeholder="2283" />
+              </label>
+              <button type="button" class="btn btn-secondary btn-small" id="app-port-add">+ Добавить порт</button>
+              <span class="net-set-chips" id="app-port-chips"></span>
+            </div>
+            <div class="scan-range">
+              <label>
+                Считать, что это она, когда открыт
+                <select id="app-match">
+                  <option value="any">любой из портов</option>
+                  <option value="all">все порты сразу</option>
+                </select>
+              </label>
+              <label>
+                Кнопка «Открыть» ведёт на порт
+                <select id="app-open"></select>
+              </label>
+              <label>
+                по протоколу
+                <select id="app-proto">
+                  <option value="http">http</option>
+                  <option value="https">https</option>
+                </select>
+              </label>
+            </div>
+            <div class="scan-range">
+              <button type="button" class="btn btn-primary btn-small" id="app-save">+ Добавить программу</button>
+              <button type="button" class="btn btn-secondary btn-small hidden" id="app-cancel">Отмена</button>
+            </div>
+          </div>
+
+          <!-- Справочная таблица — в самом низу: правят выше, сверяются здесь -->
+          <h3 class="net-set-title">Какие порты проверяются</h3>
+          <p class="net-set-note">Все порты, которые сканер пробует на каждом адресе, и кто их использует. «Без программы» — порт проверяется, но вида за ним нет: открытый порт виден в списке портов строки.</p>
+          <div class="net-set-list" id="set-ports"></div>
+          </div>
+        </div>
+
+        <!-- ===== Справочник: прошивки UniFi, VPN-серверы, пути и архив данных ===== -->
+        <div id="area-book" class="hidden">
+          <!-- ===== VPN: серверы (из data/vpn.json), копирование каждого значения ===== -->
+          <div id="set-pane-vpn" class="hidden">
+            <h3 class="net-set-title">VPN-серверы</h3>
+            <p class="net-set-note">Панели серверов для туннеля из роутера (WireGuard → VLESS). Каждое значение копируется кнопкой, карандаш в углу карточки включает правку. Список лежит в файле <code>vpn.json</code> папки данных (вкладка «Пути»).</p>
+            <div class="net-vpn-list" id="vpn-list"></div>
+            <div class="scan-range">
+              <button type="button" class="btn btn-secondary btn-small" id="vpn-add">+ Добавить сервер</button>
+              <span class="net-upd-state" id="vpn-state"></span>
+            </div>
+          </div>
+
+          <!-- ===== Обновление: ссылки на прошивки (свои, редактируемые) ===== -->
+          <div id="set-pane-updates" class="hidden">
+            <h3 class="net-set-title">Обновление прошивок</h3>
+            <p class="net-set-note">Ссылки на файлы прошивок устройств UniFi (точки доступа и другое): название, страница на сайте производителя и прямая ссылка на файл, который лежит у вас. Правятся на месте, копируются кнопкой; группа (точки доступа, маршрутизаторы, UniFi OS, коммутаторы) выбирается у каждой строки, а «+ Добавить» стоит в заголовке группы.</p>
+            <div class="net-upd-list" id="upd-list"></div>
+            <div class="scan-range">
+              <span class="net-upd-state" id="upd-state"></span>
+            </div>
+          </div>
+
+          <!-- ===== Пути: где лежат данные программы (справка) ===== -->
+          <div id="set-pane-paths" class="hidden">
+            <h3 class="net-set-title">Архив данных</h3>
+            <p class="net-set-note">Все данные программы (заказчики, пароли, настройки, VPN, сканы, копии роутеров) одним ZIP-файлом — чтобы перенести работу между машинами. «Загрузить» <b>заменяет данные целиком</b> содержимым архива; текущие данные перед этим сохраняются в папку <code>_backups</code> (последние 5). В архиве пароли лежат открытым текстом — храните файл так же аккуратно, как папку данных.</p>
+            <div class="net-backup">
+              <a class="btn btn-primary" id="backup-download" href="api/backup" download><i class="mdi mdi-package-down"></i> Скачать архив данных</a>
+              <label class="btn btn-secondary" id="backup-upload"><i class="mdi mdi-package-up"></i> Загрузить архив…<input type="file" id="backup-file" accept=".zip,application/zip" hidden /></label>
+              <span class="net-upd-state" id="backup-state"></span>
+            </div>
+
+            <h3 class="net-set-title">Где эта копия программы хранит данные</h3>
+            <div class="net-path-list" id="path-now"></div>
+
+            <h3 class="net-set-title">Папка данных у установленной программы</h3>
+            <p class="net-set-note">Программа создаёт её сама при первом запуске. Папку data проекта в сборку не кладут — заказчики, пароли и свои настройки остаются у каждого свои.</p>
+            <div class="net-path-list" id="path-ref"></div>
+
+            <h3 class="net-set-title">Что лежит в папке данных</h3>
+            <div class="net-set-list" id="path-files"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Живое видео — поверх страницы -->
+  <div class="net-live hidden" id="cam-settings">
+    <div class="net-live-box cs-box">
+      <div class="net-live-head">
+        <span class="net-live-title" id="set-title" style="flex:1"></span>
+        <button type="button" class="btn btn-secondary btn-small" id="set-close">Закрыть</button>
+      </div>
+      <div class="cs-tabs" id="set-tabs">
+        <button type="button" class="tool-btn" data-tab="time">Время</button>
+        <button type="button" class="tool-btn" data-tab="stream">Поток</button>
+        <button type="button" class="tool-btn" data-tab="network">Сеть</button>
+        <button type="button" class="tool-btn" data-tab="all">Все настройки</button>
+        <span class="cs-status" id="set-status"></span>
+      </div>
+      <div class="cs-body" id="set-body"></div>
+    </div>
+  </div>
+
+  <div class="net-live hidden" id="live">
+    <div class="net-live-box">
+      <div class="net-live-head">
+        <span class="net-live-title" id="live-title"></span>
+        <div class="net-live-streams">
+          <button type="button" class="tool-btn" data-stream="main">Основной</button>
+          <button type="button" class="tool-btn" data-stream="sub">Дополнительный</button>
+        </div>
+        <span class="net-live-status" id="live-status"></span>
+        <button type="button" class="btn btn-secondary btn-small" id="live-close">Закрыть</button>
+      </div>
+      <div class="net-live-video" id="live-video"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="app.js?v=0.5.5a"></script>
+</body>
+</html>
