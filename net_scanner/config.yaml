@@ -1,5 +1,5 @@
 name: Net Scanner
-version: "0.5.6"
+version: "0.5.7"
 slug: net_scanner
 description: Поиск устройств в локальной сети — Wiren Board, Home Assistant, камеры, UniFi, Proxmox, Modbus TCP
 arch:

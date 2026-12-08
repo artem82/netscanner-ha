@@ -5712,3 +5712,7 @@ a.dev-port-link:hover { border-color: var(--accent); }
 html[data-ha] .area-groups,
 html[data-ha] .area-tab[data-area="sniff"],
 html[data-ha] .scan-field { display: none; }
+
+/* Значок Home Assistant у названия: видно, что открыта версия для него, а не программа на компьютере */
+.app-ha-mark { display: none; font-size: 28px; line-height: 1; color: #41bdf5; }
+html[data-ha] .app-ha-mark { display: inline-block; }
